@@ -1038,7 +1038,7 @@ def api_dashboard_enseignant(utilisateur):
     )
 
 
-DOSSIER_COURS = DOSSIER / "data" / "cours"
+DOSSIER_COURS = Path(os.environ.get("EDUSIRA_COURSES_DIR", str(DOSSIER / "data" / "cours"))).resolve()
 DOSSIER_COURS.mkdir(parents=True, exist_ok=True)
 
 
