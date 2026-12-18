@@ -145,9 +145,9 @@
     return item?.rows || [];
   }
 
-  async function queueAttempt(quizId, answers) {
+  async function queueAttempt(quizId, answers, existingClientId = null) {
     const id = await requireAccount();
-    const clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2));
+    const clientId = existingClientId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2));
     await run("pendingAttempts", "readwrite", s => s.put({ clientId, accountId: id, quizId: Number(quizId), answers, createdAt: Date.now() }));
     return clientId;
   }
@@ -201,5 +201,5 @@
       if (result.sent) window.dispatchEvent(new CustomEvent("edusira:offline-sync", { detail: result }));
     }).catch(() => {});
   });
-  ensureAccount().catch(() => {});
+  ensureAccount().then(() => { if (navigator.onLine) return syncPendingAttempts(); }).catch(() => {});
 })();
