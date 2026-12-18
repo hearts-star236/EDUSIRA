@@ -374,6 +374,22 @@ def deconnexion_page():
     return redirect("/connexion.html")
 
 
+@app.get("/manifest.webmanifest")
+def manifeste_application():
+    """Expose le manifeste PWA sans rendre les autres fichiers du projet publics."""
+    return send_file(
+        DOSSIER / "manifest.webmanifest",
+        mimetype="application/manifest+json",
+        max_age=3600,
+    )
+
+
+@app.get("/hors-ligne.html")
+def page_hors_ligne():
+    """Page publique affichée lorsque l'appareil ne peut joindre le serveur."""
+    return send_from_directory(DOSSIER, "hors-ligne.html")
+
+
 @app.get("/<path:nom_fichier>")
 def fichier_public(nom_fichier):
     """Sert uniquement les pages et ressources front-end autorisées."""
