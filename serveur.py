@@ -975,9 +975,10 @@ def api_obtenir_quiz_eleve(utilisateur, quiz_id):
 def api_soumettre_quiz_eleve(utilisateur, quiz_id):
     donnees = request.get_json(silent=True)
     reponses = donnees.get("reponses") if isinstance(donnees, dict) else None
+    client_id = donnees.get("client_id") if isinstance(donnees, dict) else None
     try:
         with verrou:
-            resultat = base.enregistrer_tentative_quiz(quiz_id, utilisateur["id"], reponses)
+            resultat = base.enregistrer_tentative_quiz(quiz_id, utilisateur["id"], reponses, client_id=client_id)
             bilan = base.evaluer_niveau(utilisateur["id"])
     except ValueError as erreur:
         return jsonify(erreur=str(erreur)), 400
