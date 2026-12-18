@@ -87,3 +87,43 @@ CREATE TABLE IF NOT EXISTS eleves_enseignants (
 );
 CREATE INDEX IF NOT EXISTS idx_eleves_enseignants_enseignant
     ON eleves_enseignants(enseignant_id);
+
+
+-- Quiz EDUSIRA : banque de questions, tentatives et réponses des élèves.
+CREATE TABLE IF NOT EXISTS quiz (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titre TEXT NOT NULL,
+    matiere TEXT NOT NULL,
+    slug TEXT UNIQUE,
+    enseignant_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    est_publie INTEGER NOT NULL DEFAULT 0 CHECK (est_publie IN (0,1)),
+    cree_le TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS quiz_questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    quiz_id INTEGER NOT NULL REFERENCES quiz(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    enonce TEXT NOT NULL,
+    options_json TEXT NOT NULL,
+    bonne_reponse INTEGER NOT NULL,
+    UNIQUE(quiz_id, position)
+);
+CREATE TABLE IF NOT EXISTS quiz_tentatives (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    quiz_id INTEGER NOT NULL REFERENCES quiz(id) ON DELETE RESTRICT,
+    eleve_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    score INTEGER NOT NULL,
+    total INTEGER NOT NULL CHECK (total > 0),
+    date TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS quiz_reponses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tentative_id INTEGER NOT NULL REFERENCES quiz_tentatives(id) ON DELETE CASCADE,
+    question_id INTEGER NOT NULL REFERENCES quiz_questions(id) ON DELETE RESTRICT,
+    reponse INTEGER NOT NULL,
+    est_correcte INTEGER NOT NULL CHECK (est_correcte IN (0,1)),
+    UNIQUE(tentative_id, question_id)
+);
+CREATE INDEX IF NOT EXISTS idx_quiz_questions_quiz ON quiz_questions(quiz_id, position);
+CREATE INDEX IF NOT EXISTS idx_quiz_tentatives_eleve ON quiz_tentatives(eleve_id, date);
+CREATE INDEX IF NOT EXISTS idx_quiz_tentatives_quiz ON quiz_tentatives(quiz_id, date);
