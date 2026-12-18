@@ -67,6 +67,7 @@ class BaseDonnees:
         self.conn.executescript(SCHEMA.read_text(encoding="utf-8"))
         self._assurer_colonnes_cours()
         self._assurer_colonnes_glossaire()
+        self._assurer_colonnes_quiz()
         self._charger_glossaire_initial()
         self._charger_quiz_initial()
 
@@ -100,6 +101,17 @@ class BaseDonnees:
             for nom, definition in migrations.items():
                 if nom not in colonnes:
                     self.conn.execute(f"ALTER TABLE glossaire ADD COLUMN {nom} {definition}")
+
+    def _assurer_colonnes_quiz(self):
+        """Ajoute la clé d'idempotence des tentatives hors ligne sans perdre l'historique."""
+        colonnes = {ligne[1] for ligne in self.conn.execute("PRAGMA table_info(quiz_tentatives)").fetchall()}
+        with self.conn:
+            if "client_id" not in colonnes:
+                self.conn.execute("ALTER TABLE quiz_tentatives ADD COLUMN client_id TEXT")
+            self.conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_quiz_tentatives_client "
+                "ON quiz_tentatives(eleve_id, client_id) WHERE client_id IS NOT NULL"
+            )
 
     def _charger_glossaire_initial(self):
         """Importe le glossaire fourni, sans écraser les corrections ultérieures."""
@@ -472,14 +484,26 @@ class BaseDonnees:
             ],
         }
 
-    def enregistrer_tentative_quiz(self, quiz_id, eleve_id, reponses):
+    def enregistrer_tentative_quiz(self, quiz_id, eleve_id, reponses, client_id=None):
         quiz = self.obtenir_quiz_eleve(quiz_id, eleve_id)
         if not quiz or not quiz["questions"]:
             raise ValueError("Ce quiz n'est pas disponible.")
         if not isinstance(reponses, dict):
             raise ValueError("Les réponses envoyées sont invalides.")
+        if client_id is not None:
+            if not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9-]{1,80}", client_id):
+                raise ValueError("L'identifiant de synchronisation est invalide.")
+            existante = self.conn.execute(
+                "SELECT id,score,total FROM quiz_tentatives WHERE eleve_id=? AND client_id=?",
+                (eleve_id, client_id),
+            ).fetchone()
+            if existante:
+                return {"tentative_id": existante["id"], "score": existante["score"],
+                        "total": existante["total"],
+                        "pourcentage": round(100 * existante["score"] / existante["total"], 1),
+                        "deja_enregistree": True}
         questions = self.conn.execute(
-            "SELECT id,bonne_reponse FROM quiz_questions WHERE quiz_id=? ORDER BY position,id",
+            "SELECT id,bonne_reponse,options_json FROM quiz_questions WHERE quiz_id=? ORDER BY position,id",
             (quiz_id,),
         ).fetchall()
         ids = {str(q["id"]) for q in questions}
@@ -489,23 +513,38 @@ class BaseDonnees:
         lignes_reponses = []
         for question in questions:
             valeur = reponses.get(str(question["id"]))
+            options = json.loads(question["options_json"])
             if isinstance(valeur, bool) or not isinstance(valeur, int):
                 raise ValueError("Une réponse est invalide.")
-            if valeur < 0:
+            if valeur < 0 or valeur >= len(options):
                 raise ValueError("Une réponse est invalide.")
             correcte = valeur == question["bonne_reponse"]
             score += int(correcte)
             lignes_reponses.append((question["id"], valeur, int(correcte)))
-        with self.conn:
-            curseur = self.conn.execute(
-                "INSERT INTO quiz_tentatives(quiz_id,eleve_id,score,total) VALUES(?,?,?,?)",
-                (quiz_id, eleve_id, score, len(questions)),
-            )
-            tentative_id = curseur.lastrowid
-            self.conn.executemany(
-                "INSERT INTO quiz_reponses(tentative_id,question_id,reponse,est_correcte) VALUES(?,?,?,?)",
-                [(tentative_id, *ligne) for ligne in lignes_reponses],
-            )
+        try:
+            with self.conn:
+                curseur = self.conn.execute(
+                    "INSERT INTO quiz_tentatives(quiz_id,eleve_id,score,total,client_id) VALUES(?,?,?,?,?)",
+                    (quiz_id, eleve_id, score, len(questions), client_id),
+                )
+                tentative_id = curseur.lastrowid
+                self.conn.executemany(
+                    "INSERT INTO quiz_reponses(tentative_id,question_id,reponse,est_correcte) VALUES(?,?,?,?)",
+                    [(tentative_id, *ligne) for ligne in lignes_reponses],
+                )
+        except sqlite3.IntegrityError:
+            if client_id is None:
+                raise
+            existante = self.conn.execute(
+                "SELECT id,score,total FROM quiz_tentatives WHERE eleve_id=? AND client_id=?",
+                (eleve_id, client_id),
+            ).fetchone()
+            if not existante:
+                raise
+            return {"tentative_id": existante["id"], "score": existante["score"],
+                    "total": existante["total"],
+                    "pourcentage": round(100 * existante["score"] / existante["total"], 1),
+                    "deja_enregistree": True}
         return {"tentative_id": tentative_id, "score": score, "total": len(questions),
                 "pourcentage": round(100 * score / len(questions), 1)}
 
