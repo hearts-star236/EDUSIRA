@@ -51,3 +51,4 @@ jobs:
               db.fermer()
           print("Migration SQLite hors connexion : OK")
           PY
+          python tests/test_offline_quiz_sync.py
