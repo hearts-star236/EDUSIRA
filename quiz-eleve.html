@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#13384c">
+  <title>EDUSIRA | Quiz élève</title>
+  <link rel="stylesheet" href="/quiz-eleve.css">
+  <script src="/quiz-eleve.js" defer></script>
+  <script src="/edusira-motion.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>EDUSIRA</h2>
+    <a href="/dashboard-eleve.html">Accueil</a>
+    <a href="/mes-cours-eleve.html">Mes cours</a>
+    <a href="/quiz-eleve.html" class="active">Quiz</a>
+    <a href="/senku.html">SENKU</a>
+    <a href="/deconnexion">Déconnexion</a>
+  </aside>
+  <main class="main">
+    <div class="banner">
+      <p class="eyebrow">APPRENDRE • S'ENTRAÎNER • PROGRESSER</p>
+      <h1>Espace Quiz</h1>
+      <p>Teste tes connaissances et retrouve tes résultats dans ton espace élève.</p>
+    </div>
+    <p id="quiz-status" class="status" role="status" aria-live="polite">Chargement des quiz...</p>
+    <section id="subject-selection" class="grid" aria-label="Quiz disponibles"></section>
+    <section id="quiz-box" class="quiz-panel hidden">
+      <div class="quiz-header">
+        <strong id="quiz-title"></strong>
+        <span id="question-counter"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <h2 id="question-text"></h2>
+      <div class="options" id="options-container"></div>
+      <div class="quiz-actions">
+        <button class="btn secondary" id="quit-btn" type="button">Quitter le quiz</button>
+        <button class="btn" id="next-btn" type="button" disabled>Valider ma réponse</button>
+      </div>
+    </section>
+    <section id="result-box" class="result-panel hidden center" aria-live="polite">
+      <p class="eyebrow">TON RÉSULTAT</p>
+      <h2>Quiz terminé !</h2>
+      <p id="final-score" class="score"></p>
+      <p id="save-status" class="status"></p>
+      <button class="btn" id="restart-btn" type="button">Choisir un autre quiz</button>
+    </section>
+    <section id="resultats" class="history-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">TON PARCOURS</p><h2>Mes derniers résultats</h2></div>
+      </div>
+      <div id="result-history" class="history-list"><p>Chargement de ton historique...</p></div>
+    </section>
+  </main>
+</body>
+</html>
