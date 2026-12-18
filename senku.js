@@ -416,6 +416,31 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    async function reponseLocaleSENKU(question) {
+        try {
+            const cours = await window.EDUSIRAOffline.getCourses();
+            const mots = String(question || "").toLocaleLowerCase("fr").split(/[^a-zà-ÿ0-9]+/i).filter(mot => mot.length > 3);
+            const candidats = (cours || []).map(c => {
+                const texte = [c.titre, c.matiere, c.chapitre, c.lecon, c.description, c.texte_fr].filter(Boolean).join(" ");
+                const normalise = texte.toLocaleLowerCase("fr");
+                const score = mots.reduce((total, mot) => total + (normalise.includes(mot) ? 1 : 0), 0);
+                return { cours: c, texte, score };
+            }).filter(item => item.score > 0).sort((a,b) => b.score - a.score);
+            if (candidats.length) {
+                const choix = candidats[0];
+                const extrait = choix.texte.slice(0, 1800);
+                return "Je suis en mode révision hors connexion. Je ne peux pas interroger le modèle d'intelligence artificielle pour le moment, mais j'ai retrouvé un contenu de tes cours qui peut t'aider :\n\n"
+                    + "Matière : " + (choix.cours.matiere || "Cours") + "\n"
+                    + "Leçon : " + (choix.cours.titre || "Sans titre") + "\n\n"
+                    + extrait + (choix.texte.length > 1800 ? "…" : "")
+                    + "\n\nQuand Internet reviendra, je pourrai reprendre une explication complète avec toi.";
+            }
+            return "Je suis SENKU en mode hors connexion. Je peux retrouver des informations dans les cours déjà enregistrés sur cet appareil, mais le moteur IA complet nécessite encore Internet. Ouvre « Mes cours » et télécharge les leçons dont tu as besoin avant de te déconnecter.";
+        } catch (_) {
+            return "Je suis SENKU. Tu es hors connexion et aucun cours n'a encore été enregistré sur cet appareil. Connecte-toi et télécharge tes cours pour pouvoir les consulter ici plus tard.";
+        }
+    }
+
     // ENVOYER UN MESSAGE AU VRAI MOTEUR IA (via le serveur EDUSIRA)
     async function sendMessage(options = {}) {
 
@@ -442,6 +467,11 @@ document.addEventListener("DOMContentLoaded", function () {
         chatArea.scrollTop = chatArea.scrollHeight;
 
         try {
+            if (!navigator.onLine) {
+                const reponseLocale = await reponseLocaleSENKU(message);
+                if (activeConversationId === conversationId) addMessage(reponseLocale, "assistant");
+                return;
+            }
             const conversation = getActiveConversation();
             const historique = (conversation ? conversation.messages : [])
                 .slice(-12)
@@ -490,7 +520,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } catch (erreur) {
             if (activeConversationId === conversationId) {
-                addMessage(erreur.message || "Une erreur empêche SENKU de répondre.", "assistant");
+                if (!navigator.onLine || erreur instanceof TypeError) {
+                    addMessage(await reponseLocaleSENKU(message), "assistant");
+                } else {
+                    addMessage(erreur.message || "Une erreur empêche SENKU de répondre.", "assistant");
+                }
             }
         } finally {
             attente.remove();
