@@ -80,6 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Capture micro côté navigateur ; transcription Vosk et synthèse vocale côté Flask local.
     let mediaRecorder = null;
     let mediaStream = null;
+    let offlineSpeechRecognition = null;
     let recordedChunks = [];
     let isRecordingVoice = false;
     let voiceStopTimer = null;
@@ -646,6 +647,55 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function demarrerEnregistrementVocal() {
+        if (!navigator.onLine) {
+            const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!Recognition) {
+                afficherEtatVocal("La reconnaissance vocale locale n'est pas prise en charge par ce navigateur. Tu peux écrire ta question hors connexion.");
+                return;
+            }
+            const recognition = new Recognition();
+            if (!("processLocally" in recognition)) {
+                afficherEtatVocal("Ce navigateur ne propose pas encore la reconnaissance vocale entièrement locale. La voix nécessite Internet sur cet appareil.");
+                return;
+            }
+            if (isSending) { afficherEtatVocal("Attends la réponse de SENKU avant de parler à nouveau."); return; }
+            try {
+                recognition.lang = "fr-FR";
+                recognition.processLocally = true;
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.onresult = function (event) {
+                    const transcription = event.results?.[0]?.[0]?.transcript?.trim();
+                    if (!transcription) { afficherEtatVocal("Je n'ai pas reconnu de parole. Réessaie."); return; }
+                    messageInput.value = transcription;
+                    afficherEtatVocal("Question reconnue localement : « " + transcription + " »");
+                    sendMessage({ parler: false });
+                };
+                recognition.onerror = function (event) {
+                    afficherEtatVocal(event.error === "language-not-supported"
+                        ? "Le pack français de reconnaissance locale n'est pas installé sur cet appareil."
+                        : "La reconnaissance vocale locale n'a pas fonctionné. Tu peux écrire ta question.");
+                };
+                recognition.onend = function () {
+                    if (offlineSpeechRecognition === recognition) {
+                        offlineSpeechRecognition = null;
+                        remettreMicrophoneAuRepos();
+                    }
+                };
+                offlineSpeechRecognition = recognition;
+                isRecordingVoice = true;
+                voiceButton.classList.add("is-recording");
+                voiceButton.innerHTML = '<i class="fas fa-stop"></i><span>Terminer</span>';
+                voiceButton.setAttribute("aria-pressed", "true");
+                afficherEtatVocal("Reconnaissance vocale locale : parle maintenant.", "is-active");
+                recognition.start();
+            } catch (error) {
+                offlineSpeechRecognition = null;
+                remettreMicrophoneAuRepos();
+                afficherEtatVocal("Impossible de démarrer la reconnaissance vocale locale : " + (error.message || "fonction indisponible."));
+            }
+            return;
+        }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
             afficherEtatVocal("Microphone indisponible. Utilise localhost ou une adresse HTTPS.");
             return;
@@ -695,6 +745,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function arreterEnregistrementVocal() {
+        if (offlineSpeechRecognition) {
+            afficherEtatVocal("Fin de la reconnaissance locale…", "is-processing");
+            try { offlineSpeechRecognition.stop(); } catch (_) {}
+            return;
+        }
         if (!isRecordingVoice || !mediaRecorder || mediaRecorder.state === "inactive") return;
         afficherEtatVocal("Préparation de ton message vocal…", "is-processing");
         mediaRecorder.stop();
