@@ -46,24 +46,46 @@
     try {
       const data = await api("/api/eleve/quiz");
       quizList = Array.isArray(data.quiz) ? data.quiz : [];
+      await window.EDUSIRAOffline?.saveQuizList(quizList);
       selectionEl.replaceChildren();
       quizList.forEach(quiz => selectionEl.append(makeQuizCard(quiz)));
+      // Pré-télécharge les énoncés et choix de réponses pour les prochaines séances hors ligne.
+      for (const item of quizList) {
+        try {
+          const detail = await api("/api/eleve/quiz/" + encodeURIComponent(item.id));
+          if (detail.quiz) await window.EDUSIRAOffline?.saveQuiz(detail.quiz);
+        } catch (_) {}
+      }
       if (!quizList.length) {
         const empty = document.createElement("p");
         empty.textContent = "Aucun quiz n'est disponible pour le moment. Demande à ton professeur de publier un quiz.";
         selectionEl.append(empty);
       }
-      status(quizList.length ? "Choisis une matière pour commencer." : "Tes quiz apparaîtront ici dès qu'ils seront disponibles.");
-    } catch (error) { status(error.message, true); }
+      status(quizList.length ? "Quiz synchronisés sur cet appareil. Tu peux les reprendre hors connexion." : "Tes quiz apparaîtront ici dès qu'ils seront disponibles.");
+    } catch (error) {
+      try {
+        quizList = await window.EDUSIRAOffline.getQuizList();
+        selectionEl.replaceChildren();
+        quizList.forEach(quiz => selectionEl.append(makeQuizCard(quiz)));
+        status(quizList.length ? "Mode hors connexion : quiz déjà téléchargés disponibles." : "Aucun quiz n'a encore été téléchargé sur cet appareil.", !quizList.length);
+      } catch (_) { status(error.message, true); }
+    }
   }
   async function startQuiz(id) {
     try {
-      const data = await api("/api/eleve/quiz/" + encodeURIComponent(id));
+      let data;
+      try {
+        data = await api("/api/eleve/quiz/" + encodeURIComponent(id));
+        if (data.quiz) await window.EDUSIRAOffline?.saveQuiz(data.quiz);
+      } catch (networkError) {
+        if (navigator.onLine && !(networkError instanceof TypeError)) throw networkError;
+        data = { quiz: await window.EDUSIRAOffline.getQuiz(id) };
+      }
       currentQuiz = data.quiz;
-      if (!currentQuiz || !Array.isArray(currentQuiz.questions) || !currentQuiz.questions.length) throw new Error("Ce quiz ne contient pas encore de questions.");
+      if (!currentQuiz || !Array.isArray(currentQuiz.questions) || !currentQuiz.questions.length) throw new Error("Ce quiz n'a pas été téléchargé pour une utilisation hors connexion.");
       currentIndex = 0; answers = {}; selectedAnswer = null; sending = false;
       selectionEl.classList.add("hidden"); resultBoxEl.classList.add("hidden"); quizBoxEl.classList.remove("hidden");
-      status("");
+      status(navigator.onLine ? "" : "Mode hors connexion : tes réponses seront synchronisées au retour d'Internet.");
       byId("quiz-title").textContent = currentQuiz.titre;
       showQuestion();
       quizBoxEl.scrollIntoView({behavior:"smooth",block:"start"});
@@ -106,12 +128,33 @@
     const next = byId("next-btn");
     next.disabled = true; next.textContent = "Enregistrement...";
     try {
-      const data = await api("/api/eleve/quiz/" + encodeURIComponent(currentQuiz.id) + "/tentatives", {
-        method:"POST", body:JSON.stringify({reponses:answers})
-      });
+      if (!navigator.onLine) {
+        await window.EDUSIRAOffline.queueAttempt(currentQuiz.id, answers);
+        quizBoxEl.classList.add("hidden"); resultBoxEl.classList.remove("hidden");
+        byId("progress-fill").style.width = "100%";
+        byId("final-score").textContent = "Réponses enregistrées sur cet appareil";
+        byId("save-status").textContent = "Ton score sera calculé et ajouté à ton compte dès le retour d'Internet. Ne supprime pas les données du navigateur avant la synchronisation.";
+        status("Quiz terminé hors connexion. Résultat en attente de synchronisation.");
+        resultBoxEl.scrollIntoView({behavior:"smooth",block:"center"});
+        return;
+      }
+      const clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2));
+      let data;
+      try {
+        data = await api("/api/eleve/quiz/" + encodeURIComponent(currentQuiz.id) + "/tentatives", {
+          method:"POST", body:JSON.stringify({reponses:answers, client_id:clientId})
+        });
+      } catch (networkError) {
+        if (navigator.onLine && !(networkError instanceof TypeError)) throw networkError;
+        await window.EDUSIRAOffline.queueAttempt(currentQuiz.id, answers);
+        quizBoxEl.classList.add("hidden"); resultBoxEl.classList.remove("hidden");
+        byId("final-score").textContent = "Réponses enregistrées sur cet appareil";
+        byId("save-status").textContent = "Connexion interrompue. Le résultat sera calculé à la reconnexion.";
+        status("Réponses conservées localement.", false);
+        return;
+      }
       const result = data.resultat;
-      quizBoxEl.classList.add("hidden");
-      resultBoxEl.classList.remove("hidden");
+      quizBoxEl.classList.add("hidden"); resultBoxEl.classList.remove("hidden");
       byId("progress-fill").style.width = "100%";
       byId("final-score").textContent = "Score : " + result.score + " / " + result.total + " (" + result.pourcentage + "%)";
       byId("save-status").textContent = "Ton résultat a été enregistré dans ton compte EDUSIRA.";
@@ -126,8 +169,15 @@
   async function loadHistory() {
     const list = byId("result-history");
     try {
-      const data = await api("/api/eleve/quiz/resultats");
-      const rows = Array.isArray(data.resultats) ? data.resultats : [];
+      let rows;
+      try {
+        const data = await api("/api/eleve/quiz/resultats");
+        rows = Array.isArray(data.resultats) ? data.resultats : [];
+        await window.EDUSIRAOffline?.saveHistory(rows);
+      } catch (error) {
+        if (navigator.onLine && !(error instanceof TypeError)) throw error;
+        rows = await window.EDUSIRAOffline.getHistory();
+      }
       list.replaceChildren();
       if (!rows.length) { const p=document.createElement("p"); p.textContent="Tu n'as pas encore terminé de quiz."; list.append(p); return; }
       rows.forEach(row => {
@@ -150,4 +200,5 @@
   });
   loadQuizzes();
   loadHistory();
+  window.addEventListener("online", () => { window.EDUSIRAOffline?.syncPendingAttempts().then(result => { if (result.sent) { status(result.sent + " résultat(s) synchronisé(s)."); loadHistory(); } }).catch(() => {}); });
 })();
