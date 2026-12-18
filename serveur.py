@@ -341,6 +341,16 @@ def page_mes_cours_eleve():
         return redirect("/dashboard-enseignant.html")
     return send_from_directory(DOSSIER, "mes-cours-eleve.html")
 
+@app.get("/quiz-eleve.html")
+def page_quiz_eleve():
+    with verrou:
+        utilisateur = base.utilisateur(session.get("uid"))
+    if not utilisateur:
+        return redirect("/connexion.html?next=%2Fquiz-eleve.html")
+    if utilisateur["role"] != "eleve":
+        return redirect("/dashboard-enseignant.html")
+    return send_from_directory(DOSSIER, "quiz-eleve.html")
+
 
 @app.get("/parametres.html")
 def page_parametres():
@@ -924,6 +934,46 @@ def api_rattacher_eleve(utilisateur):
     except ValueError as erreur:
         return jsonify(erreur=str(erreur)), 400
     return jsonify(ok=True, message=f"Ton compte est maintenant rattaché à {rattachement['enseignant_nom']}.", enseignant_nom=rattachement["enseignant_nom"])
+
+
+@app.get("/api/eleve/quiz")
+@connecter_requis("eleve")
+def api_lister_quiz_eleve(utilisateur):
+    with verrou:
+        quiz = base.lister_quiz_eleve(utilisateur["id"])
+    return jsonify(quiz=quiz)
+
+
+@app.get("/api/eleve/quiz/<int:quiz_id>")
+@connecter_requis("eleve")
+def api_obtenir_quiz_eleve(utilisateur, quiz_id):
+    with verrou:
+        quiz = base.obtenir_quiz_eleve(quiz_id, utilisateur["id"])
+    if not quiz:
+        return jsonify(erreur="Quiz introuvable ou non disponible pour ta classe."), 404
+    return jsonify(quiz=quiz)
+
+
+@app.post("/api/eleve/quiz/<int:quiz_id>/tentatives")
+@connecter_requis("eleve")
+def api_soumettre_quiz_eleve(utilisateur, quiz_id):
+    donnees = request.get_json(silent=True)
+    reponses = donnees.get("reponses") if isinstance(donnees, dict) else None
+    try:
+        with verrou:
+            resultat = base.enregistrer_tentative_quiz(quiz_id, utilisateur["id"], reponses)
+            bilan = base.evaluer_niveau(utilisateur["id"])
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    return jsonify(ok=True, resultat=resultat, progression=bilan), 201
+
+
+@app.get("/api/enseignant/quiz/resultats")
+@connecter_requis("enseignant")
+def api_resultats_quiz_enseignant(utilisateur):
+    with verrou:
+        resultats = base.resultats_quiz_enseignant(utilisateur["id"])
+    return jsonify(resultats=resultats)
 
 
 @app.get("/api/enseignant/dashboard")
