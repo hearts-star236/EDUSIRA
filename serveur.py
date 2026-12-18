@@ -968,6 +968,14 @@ def api_soumettre_quiz_eleve(utilisateur, quiz_id):
     return jsonify(ok=True, resultat=resultat, progression=bilan), 201
 
 
+@app.get("/api/eleve/quiz/resultats")
+@connecter_requis("eleve")
+def api_historique_quiz_eleve(utilisateur):
+    with verrou:
+        resultats = base.historique_quiz_eleve(utilisateur["id"])
+    return jsonify(resultats=resultats)
+
+
 @app.get("/api/enseignant/quiz/resultats")
 @connecter_requis("enseignant")
 def api_resultats_quiz_enseignant(utilisateur):
