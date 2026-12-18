@@ -42,7 +42,7 @@ ASSETS_PUBLICS = {
 }
 FICHIERS_PUBLICS = ASSETS_PUBLICS
 PAGES_ENSEIGNANT = {"dashboard-enseignant.html", "mescours.html", "meseleves.html", "senku.html", "parametres.html"}
-PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "senku.html"}
+PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "quiz-eleve.html", "senku.html"}
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
