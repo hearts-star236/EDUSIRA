@@ -471,6 +471,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!navigator.onLine) {
                 const reponseLocale = await reponseLocaleSENKU(message);
                 if (activeConversationId === conversationId) addMessage(reponseLocale, "assistant");
+                if (options.parler) await lireReponseVocale(reponseLocale);
                 return;
             }
             const conversation = getActiveConversation();
@@ -756,6 +757,21 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function lireReponseVocale(texte) {
+        if (!navigator.onLine && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(texte);
+                utterance.lang = "fr-FR";
+                utterance.rate = 0.95;
+                utterance.onend = function () { afficherEtatVocal("Lecture locale terminée."); };
+                utterance.onerror = function () { afficherEtatVocal("La voix locale n'est pas disponible sur cet appareil. La réponse écrite reste affichée."); };
+                afficherEtatVocal("Lecture avec la voix installée sur cet appareil…", "is-processing");
+                window.speechSynthesis.speak(utterance);
+            } catch (_) {
+                afficherEtatVocal("La voix locale n'est pas disponible. La réponse écrite reste affichée.");
+            }
+            return;
+        }
         try {
             afficherEtatVocal("SENKU prépare sa réponse orale…", "is-processing");
             const response = await fetch("/api/senku/parler", {
