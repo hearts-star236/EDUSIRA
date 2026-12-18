@@ -1040,3 +1040,9 @@ body.sidebar-open::before {
 @media (prefers-reduced-motion: reduce) {
     .sidebar { transition: none !important; }
 }
+
+.student-quiz-heading{margin:22px 0 10px;font-size:1rem;color:#13384c}
+.student-quiz-results{display:grid;gap:8px}
+.student-quiz-result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;font-size:.9rem}
+.student-quiz-result strong{color:#2f7d57;white-space:nowrap}
+@media(max-width:520px){.student-quiz-result{align-items:flex-start;flex-direction:column;gap:4px}}
