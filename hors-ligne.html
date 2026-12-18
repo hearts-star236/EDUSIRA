@@ -4,24 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173b70">
-  <title>EDUSIRA — Hors connexion</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>EDUSIRA — Mode hors connexion</title>
   <style>
     :root{color-scheme:light;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f7fb;color:#18324f}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
-    main{width:min(100%,520px);padding:32px;border-radius:22px;background:#fff;box-shadow:0 12px 40px #173b7018;text-align:center}
-    img{width:92px;height:92px;object-fit:contain;border-radius:18px}
-    h1{margin:18px 0 8px;color:#173b70}p{line-height:1.65;color:#53657b}
-    a{display:inline-block;margin-top:14px;padding:13px 22px;border-radius:12px;background:#173b70;color:#fff;text-decoration:none;font-weight:700}
-    .note{font-size:.9rem;background:#eef4fb;padding:14px;border-radius:12px;margin-top:22px}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center}
+    main{width:min(100%,680px);padding:30px;border-radius:22px;background:#fff;box-shadow:0 12px 40px #173b7018}
+    header{text-align:center}img{width:78px;height:78px;object-fit:contain;border-radius:16px}
+    h1{margin:14px 0 8px;color:#173b70}p{line-height:1.6;color:#53657b}
+    .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:22px}
+    a{display:block;padding:14px;border-radius:12px;background:#173b70;color:#fff;text-decoration:none;font-weight:700;text-align:center}
+    a.secondary{background:#eaf0f8;color:#173b70}
+    .note{font-size:.92rem;background:#eef4fb;padding:14px;border-radius:12px;margin-top:22px}
+    .status{font-size:.9rem;font-weight:600}
   </style>
 </head>
 <body>
   <main>
-    <img src="/logo-edusira.jpeg" alt="Logo EDUSIRA">
-    <h1>Tu es hors connexion</h1>
-    <p>EDUSIRA n'arrive pas à joindre le serveur pour le moment. Vérifie ta connexion Internet puis réessaie.</p>
-    <a href="/">Réessayer</a>
-    <p class="note">Cette première étape prépare l'installation d'EDUSIRA et conserve certaines ressources publiques sur ton appareil. Les espaces personnels, les cours, les quiz et SENKU nécessitent encore une connexion. Leur mode hors ligne sera ajouté progressivement.</p>
+    <header>
+      <img src="/logo-edusira.jpeg" alt="Logo EDUSIRA">
+      <h1>EDUSIRA — Mode hors connexion</h1>
+      <p>Tu peux retrouver ici les espaces dont les pages ont déjà été ouvertes sur cet appareil et les contenus téléchargés à l'avance.</p>
+    </header>
+    <div class="links">
+      <a href="/mes-cours-eleve.html">Mes cours téléchargés</a>
+      <a href="/quiz-eleve.html">Mes quiz téléchargés</a>
+      <a class="secondary" href="/">Réessayer la connexion</a>
+    </div>
+    <p class="note">Pour préparer une séance hors connexion : connecte-toi quand Internet est disponible, ouvre Mes cours et utilise « Enregistrer pour hors connexion ». Les quiz déjà chargés sont conservés sur cet appareil. Les réponses faites hors connexion seront notées et synchronisées au retour d'Internet. Les cours et quiz non téléchargés ne seront pas disponibles.</p>
+    <p class="status" id="network-status" role="status">Vérification de la connexion...</p>
   </main>
+  <script>
+    const status = document.getElementById("network-status");
+    function update(){status.textContent=navigator.onLine?"Connexion détectée : tu peux réessayer d'ouvrir EDUSIRA.":"Tu es hors connexion. Les contenus non téléchargés ne sont pas accessibles.";}
+    addEventListener("online",update); addEventListener("offline",update); update();
+  </script>
 </body>
 </html>
