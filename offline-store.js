@@ -57,7 +57,9 @@
         if (response.ok) {
           const data = await response.json();
           if (data.id !== undefined && data.id !== null) {
-            accountId = String(data.id);
+            const newAccountId = String(data.id);
+            if (accountId !== null && accountId !== newAccountId) await clearAll();
+            accountId = newAccountId;
             await run("meta", "readwrite", s => s.put({ key: "accountId", value: accountId }));
           }
         }
