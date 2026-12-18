@@ -52,3 +52,4 @@ jobs:
           print("Migration SQLite hors connexion : OK")
           PY
           python tests/test_offline_quiz_sync.py
+          python tests/test_offline_contract.py
