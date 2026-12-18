@@ -59,15 +59,44 @@ document.addEventListener("DOMContentLoaded", function () {
         meta.textContent = `${course.matiere || "Matière"} · ${course.niveau_scolaire || "Mon niveau"} · ${course.enseignant_nom || "Professeur"}`;
         card.append(h, p, meta);
 
+        if (course.texte_fr) {
+            const details = document.createElement("details");
+            const summary = document.createElement("summary"); summary.textContent = "Lire le contenu du cours";
+            const content = document.createElement("p"); content.textContent = course.texte_fr;
+            details.append(summary, content); card.append(details);
+        }
         const button = document.createElement("button"); button.type = "button";
         if (course.document_url) {
             button.textContent = "Ouvrir le document PDF";
-            button.addEventListener("click", () => window.open(course.document_url, "_blank", "noopener"));
+            button.addEventListener("click", async () => {
+                if (navigator.onLine) { window.open(course.document_url, "_blank", "noopener"); return; }
+                try {
+                    const saved = await window.EDUSIRAOffline.getPdf(course.id);
+                    if (!saved?.blob) throw new Error("Ce PDF n'a pas encore été téléchargé.");
+                    const url = URL.createObjectURL(saved.blob);
+                    const opened = window.open(url, "_blank", "noopener");
+                    if (!opened) { const link = document.createElement("a"); link.href = url; link.download = saved.name; link.click(); }
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                } catch (error) { if (feedback) feedback.textContent = error.message; }
+            });
         } else {
             button.textContent = "Réviser avec SENKU";
-            button.addEventListener("click", () => window.location.assign(`/senku.html?matiere=${encodeURIComponent(course.matiere || "")}`));
+            button.addEventListener("click", () => window.location.assign("/senku.html?matiere=" + encodeURIComponent(course.matiere || "")));
         }
-        card.append(button);
+        const download = document.createElement("button"); download.type = "button";
+        download.textContent = "Enregistrer pour hors connexion";
+        download.addEventListener("click", async () => {
+            download.disabled = true; download.textContent = "Enregistrement...";
+            try {
+                const result = await window.EDUSIRAOffline.downloadCourse(course);
+                download.textContent = result.pdf ? "Cours et PDF téléchargés" : "Cours enregistré";
+                if (feedback) feedback.textContent = "Ce cours est maintenant conservé sur cet appareil.";
+            } catch (error) {
+                download.textContent = "Réessayer le téléchargement";
+                if (feedback) feedback.textContent = error.message;
+            } finally { download.disabled = false; }
+        });
+        card.append(button, download);
         return card;
     }
     function appliquerFiltres() {
@@ -127,14 +156,23 @@ document.addEventListener("DOMContentLoaded", function () {
             if (response.status === 401) { window.location.assign("/connexion.html?next=%2Fmes-cours-eleve.html"); return; }
             if (!response.ok) throw new Error(data.erreur || "Impossible de charger les cours.");
             courses = Array.isArray(data.cours) ? data.cours : [];
+            await window.EDUSIRAOffline?.saveCourses(courses);
             actualiserMatieres();
             afficherCours();
             afficherRecents();
             appliquerFiltres();
             if (feedback) feedback.textContent = courses.length ? `${courses.length} cours publié(s) disponible(s) pour ta classe.` : "Aucun cours publié n'est encore disponible pour ta classe.";
         } catch (error) {
-            if (coursesList) coursesList.textContent = error.message;
-            if (feedback) feedback.textContent = error.message;
+            try {
+                courses = await window.EDUSIRAOffline.getCourses();
+                actualiserMatieres(); afficherCours(); afficherRecents(); appliquerFiltres();
+                if (feedback) feedback.textContent = courses.length
+                    ? "Mode hors connexion : seuls les cours déjà enregistrés sur cet appareil sont disponibles."
+                    : "Aucun cours n'a encore été enregistré pour une consultation hors connexion.";
+            } catch (_) {
+                if (coursesList) coursesList.textContent = error.message;
+                if (feedback) feedback.textContent = error.message;
+            }
         }
     }
     if (search) search.addEventListener("input", appliquerFiltres);
