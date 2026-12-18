@@ -114,7 +114,8 @@ CREATE TABLE IF NOT EXISTS quiz_tentatives (
     eleve_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     score INTEGER NOT NULL,
     total INTEGER NOT NULL CHECK (total > 0),
-    date TEXT DEFAULT (datetime('now'))
+    date TEXT DEFAULT (datetime('now')),
+    client_id TEXT
 );
 CREATE TABLE IF NOT EXISTS quiz_reponses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
