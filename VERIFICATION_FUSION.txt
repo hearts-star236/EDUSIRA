@@ -1,0 +1,23 @@
+VERIFICATION DE LA VERSION FUSIONNEE EDUSIRA
+===========================================
+
+Tests exécutés dans l'environnement de préparation :
+- Syntaxe Python : serveur.py, base_donnees.py et lancer_apercu_mobile.py : OK.
+- Syntaxe JavaScript : tous les fichiers JavaScript racine : OK.
+- Pages HTML : aucun identifiant dupliqué détecté : OK.
+- Références locales CSS/JS des pages : aucun fichier manquant : OK.
+- Références getElementById directes des scripts reliés aux pages : aucun identifiant HTML manquant : OK.
+- Migration d'une copie de la vraie base SQLite : toutes les lignes des tables préexistantes ont été conservées : OK.
+- Création d'enseignants, génération des codes de classe et rattachement d'élèves : OK.
+- Isolation des élèves par enseignant : OK.
+- Visibilité des cours publiés selon l'enseignant et le niveau de l'élève : OK.
+- Autorisation d'accès au PDF seulement pour l'élève rattaché à la classe concernée : OK.
+- Préservation des évaluations lorsqu'une suppression de cours est tentée : OK.
+- Métadonnées des cours accessibles au contexte de SENKU : OK.
+
+Limites du test :
+- Flask et Vosk n'étaient pas installés dans l'environnement de préparation ; le serveur n'a donc pas pu être lancé ici avec un vrai client HTTP.
+- Ollama et le matériel audio de Windows ne sont pas disponibles dans cet environnement ; la conversation IA en direct, la transcription micro et la synthèse vocale doivent être vérifiées sur l'ordinateur EDUSIRA.
+- Le rendu visuel final doit être vérifié sur ordinateur et téléphone après installation.
+
+Aucun fichier de base de données actif, secret.key ou code administrateur n'est inclus dans cette archive.

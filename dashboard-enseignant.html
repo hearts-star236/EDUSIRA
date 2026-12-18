@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EDUSIRA | Dashboard Enseignant</title>
+
+    <link rel="stylesheet" href="dashboard-enseignant.css">
+    <link rel="stylesheet" href="edusira-motion.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- BARRE LATÉRALE -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <h2>EDUSIRA</h2>
+                <p>Espace enseignant</p>
+            </div>
+
+            <nav class="sidebar-menu" aria-label="Navigation principale">
+
+                <a href="/dashboard-enseignant.html" class="active">
+                    Dashboard
+                </a>
+
+                <a href="/meseleves.html">
+                    Mes élèves
+                </a>
+
+                <a href="/mescours.html">
+                    Mes cours
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="/senku.html">SENKU – Assistant pédagogique</a>
+                <a href="/parametres.html">Paramètres</a>
+                <a href="/deconnexion">Déconnexion</a>
+            </div>
+
+        </aside>
+
+
+        <!-- CONTENU PRINCIPAL -->
+
+        <main class="main-content">
+
+            <!-- MENU MOBILE -->
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Ouvrir le menu"
+                aria-expanded="false"
+                aria-controls="sidebar">
+
+                ☰
+
+            </button>
+
+
+            <!-- EN-TÊTE -->
+
+            <header class="topbar">
+
+                <div>
+                    <h1>Bonjour, <span id="teacherGreetingName">Enseignant</span> 👋</h1>
+                    <p>Bienvenue dans votre espace de travail EDUSIRA.</p>
+                </div>
+
+                <div class="teacher-profile">
+                    <span>Notifications</span>
+                    <div class="profile-avatar">EN</div>
+                </div>
+
+            </header>
+
+
+            <!-- CONTENU DU DASHBOARD -->
+
+            <section class="dashboard-content">
+
+
+                <!-- BIENVENUE -->
+
+                <div class="welcome-section">
+
+                    <h2>Tableau de bord</h2>
+
+                    <p>
+                        Suivez vos élèves et votre activité pédagogique.
+                    </p>
+
+                </div>
+
+
+                <!-- STATISTIQUES -->
+
+                <div class="stats-container">
+
+                    <div class="stat-card">
+                        <h3>Mes élèves</h3>
+                        <p id="dashboardStudentCount">0</p>
+                        <span>Élèves suivis</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Mes cours</h3>
+                        <p id="teacherPublishedCourses">0</p>
+                        <span>Cours publiés</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Progression</h3>
+                        <p id="dashboardAverageProgress">—</p>
+                        <span>Maîtrise moyenne</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>À accompagner</h3>
+                        <p id="dashboardStudentsSupport">0</p>
+                        <span>Élèves à suivre</span>
+                    </div>
+
+                </div>
+
+
+                <!-- CAPACITÉ D'ACCUEIL -->
+
+                <section class="capacity-section">
+
+                    <div class="capacity-header">
+
+                        <div>
+                            <h3>Ma capacité d'accueil</h3>
+
+                            <p>
+                                Suivez votre capacité de prise en charge des élèves.
+                            </p>
+                        </div>
+
+                        <span class="capacity-status" id="capacityStatus">
+                            Capacité disponible
+                        </span>
+
+                    </div>
+
+
+                    <div class="capacity-info">
+
+                        <div class="capacity-number">
+
+                            <strong id="studentCount">0</strong>
+
+                            <span>/ 50 élèves</span>
+
+                        </div>
+
+                        <p id="availablePlaces">50 places disponibles</p>
+
+                    </div>
+
+
+                    <div class="capacity-progress">
+
+                        <div
+                            class="capacity-progress-bar"
+                            id="capacityProgress">
+                        </div>
+
+                    </div>
+
+
+                    <p class="capacity-message" id="capacityMessage">
+                        Vous pouvez encore accueillir des élèves.
+                    </p>
+
+                </section>
+
+
+
+                <!-- CODE DE RATTACHEMENT DES ÉLÈVES -->
+                <section class="teacher-code-panel">
+                    <div>
+                        <span class="senku-label">INSCRIPTION DES ÉLÈVES</span>
+                        <h2>Mon code de classe</h2>
+                        <p>Communique ce code aux élèves pour qu'ils puissent rejoindre ta classe.</p>
+                    </div>
+                    <div class="teacher-code-value">
+                        <strong id="teacherJoinCode">Chargement...</strong>
+                        <button id="copyTeacherCode" type="button">Copier le code</button>
+                    </div>
+                    <p id="teacherCodeFeedback" role="status" aria-live="polite"></p>
+                </section>
+
+                <!-- CENTRE PÉDAGOGIQUE SENKU -->
+
+                <section class="senku-section">
+
+                    <div class="senku-header">
+
+                        <div>
+
+                            <span class="senku-label">
+                                INTELLIGENCE ARTIFICIELLE
+                            </span>
+
+                            <h2>
+                                Centre pédagogique SENKU 🧠
+                            </h2>
+
+                            <p>
+                                Les analyses et recommandations intelligentes de vos élèves.
+                            </p>
+
+                        </div>
+
+                        <span class="senku-status">
+                            SENKU actif
+                        </span>
+
+                    </div>
+
+
+                    <div class="senku-grid">
+
+
+                        <div class="senku-card">
+
+                            <div class="senku-icon">📊</div>
+
+                            <h3>Analyses des élèves</h3>
+
+                            <p>
+                                Consultez les analyses pédagogiques réalisées par SENKU.
+                            </p>
+
+                            <a href="/senku.html">
+                                Consulter SENKU →
+                            </a>
+
+                        </div>
+
+
+                        <div class="senku-card">
+
+                            <div class="senku-icon">📈</div>
+
+                            <h3>Performances</h3>
+
+                            <p>
+                                Suivez les résultats et l'évolution de vos élèves.
+                            </p>
+
+                            <a href="/meseleves.html">
+                                Voir les élèves →
+                            </a>
+
+                        </div>
+
+
+                        <div class="senku-card">
+
+                            <div class="senku-icon">🎯</div>
+
+                            <h3>Difficultés détectées</h3>
+
+                            <p>
+                                Identifiez les notions que vos élèves maîtrisent difficilement.
+                            </p>
+
+                            <a href="/senku.html">
+                                Demander à SENKU →
+                            </a>
+
+                        </div>
+
+
+                        <div class="senku-card">
+
+                            <div class="senku-icon">💡</div>
+
+                            <h3>Recommandations</h3>
+
+                            <p>
+                                Découvrez les propositions pédagogiques de SENKU.
+                            </p>
+
+                            <a href="/senku.html">
+                                Demander à SENKU →
+                            </a>
+
+                        </div>
+
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- SECTION MES ÉLÈVES -->
+
+                <section class="students-section">
+
+                    <div class="students-header">
+
+                        <div>
+
+                            <span class="students-label">
+                                SUIVI PÉDAGOGIQUE
+                            </span>
+
+                            <h2>Mes élèves</h2>
+
+                            <p>
+                                Consultez les profils et suivez la progression de vos élèves.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- RÉSUMÉ DES ÉLÈVES -->
+
+                    <div class="students-summary">
+
+                        <div class="student-summary-card">
+
+                            <span>Élèves suivis</span>
+
+                            <strong id="totalStudentsDisplay">0</strong>
+
+                        </div>
+
+
+                        <div class="student-summary-card">
+
+                            <span>À accompagner</span>
+
+                            <strong id="studentsSupportDisplay">0</strong>
+
+                        </div>
+
+
+                        <div class="student-summary-card">
+
+                            <span>Progression moyenne</span>
+
+                            <strong id="averageProgressDisplay">—</strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- RECHERCHE ET FILTRE -->
+
+                    <div class="students-toolbar">
+
+                        <input
+                            type="search"
+                            id="studentSearch"
+                            placeholder="Rechercher un élève..."
+                            aria-label="Rechercher un élève"
+                        >
+
+
+                        <select
+                            id="gradeFilter"
+                            aria-label="Filtrer par niveau">
+
+                            <option value="all">Tous les niveaux</option>
+
+                            <option value="CP1">CP1</option>
+                            <option value="CP2">CP2</option>
+                            <option value="CE1">CE1</option>
+                            <option value="CE2">CE2</option>
+                            <option value="CM1">CM1</option>
+                            <option value="CM2">CM2</option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- TABLEAU DES ÉLÈVES -->
+
+                    <div class="students-table-wrapper">
+
+                        <table class="students-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Élève</th>
+                                    <th>Niveau</th>
+                                    <th>Progression</th>
+                                    <th>Suivi pédagogique</th>
+                                    <th>Action</th>
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="studentsTableBody">
+                                <tr><td colspan="5" class="students-empty">Chargement des élèves inscrits...</td></tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <p class="students-data-note" id="studentsDataNote">Les élèves apparaîtront ici après leur rattachement à ton compte.</p>
+
+                </section>
+
+
+
+                <!-- AUTRES INFORMATIONS -->
+
+                <div class="dashboard-sections">
+
+
+                    <div class="dashboard-card">
+
+                        <h3>Progression des élèves</h3>
+
+                        <p>
+                            Les données de progression apparaîtront ici.
+                        </p>
+
+                    </div>
+
+
+                    <div class="dashboard-card">
+
+                        <h3>Activités récentes</h3>
+
+                        <p>
+                            Les dernières activités apparaîtront ici.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="dashboard-enseignant.js"></script>
+    <script src="edusira-motion.js" defer></script>
+
+</body>
+
+</html>

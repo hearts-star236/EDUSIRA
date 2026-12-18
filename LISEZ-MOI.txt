@@ -1,0 +1,21 @@
+CORRECTIF VOSK — EDUSIRA / SENKU
+
+Cause identifiée :
+Le journal d'erreur montre que le chemin absolu du dossier modèle est transmis
+à Vosk sous une forme corrompue : "Kon├®" au lieu de "Koné". Le modèle est
+bien installé et se charge si on lui donne un chemin relatif depuis le dossier
+EDUSIRA. Le problème vient donc du chemin Windows contenant un caractère accentué,
+pas du modèle français lui-même.
+
+Installation :
+1. Arrêter Flask dans la fenêtre PowerShell du serveur avec Ctrl+C.
+2. Extraire cette archive.
+3. Copier le fichier serveur.py à la racine du dossier EDUSIRA, au même niveau
+   que index.html et base_donnees.py.
+4. Accepter le remplacement de serveur.py.
+5. Ne pas remplacer edusira.db, secret.key, modele-vocal-fr, ni aucun autre fichier.
+6. Dans PowerShell, depuis le dossier EDUSIRA, exécuter : py serveur.py
+7. Refaire un essai du microphone.
+
+Le correctif ne modifie que le chemin transmis à Vosk. Il ne modifie ni la base
+SQLite, ni le modèle vocal, ni la configuration Ollama.

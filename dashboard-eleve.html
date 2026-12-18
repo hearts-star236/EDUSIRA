@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EDUSIRA | Espace élève</title>
+
+    <link rel="stylesheet" href="dashboard-eleve.css">
+    <link rel="stylesheet" href="edusira-motion.css">
+
+    <!-- Icônes -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+
+    <!-- CONTENEUR PRINCIPAL -->
+
+    <div class="dashboard-container">
+
+
+        <!-- BARRE LATÉRALE -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <!-- LOGO -->
+
+            <div class="logo">
+                <i class="fa-solid fa-book-open"></i>
+                <span>EDUSIRA</span>
+            </div>
+
+
+            <!-- PROFIL ÉLÈVE -->
+
+            <div class="student-profile">
+
+                <div class="student-avatar">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+
+                <div class="student-info">
+                    <h3 id="studentSidebarName">Élève</h3>
+                    <span>En ligne</span>
+                </div>
+
+            </div>
+
+
+            <!-- MENU DE NAVIGATION -->
+
+            <nav class="sidebar-menu">
+
+                <a href="/dashboard-eleve.html" class="active">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Accueil</span>
+                </a>
+
+                <a href="/mes-cours-eleve.html">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Mes cours</span>
+                </a>
+
+                <a href="/senku.html">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>Mon assistant SENKU</span>
+                </a>
+
+                <span class="sidebar-coming-soon"><i class="fa-solid fa-clipboard-question"></i> Quiz — bientôt disponible</span>
+                <span class="sidebar-coming-soon"><i class="fa-solid fa-chart-line"></i> Mes résultats — bientôt disponibles</span>
+
+            </nav>
+
+
+            <!-- DÉCONNEXION -->
+
+            <div class="sidebar-bottom">
+
+                <a href="/deconnexion" class="logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Déconnexion</span>
+                </a>
+
+            </div>
+
+         </aside>
+
+
+
+         <!-- CONTENU PRINCIPAL -->
+
+          <main class="main-content">
+            <!-- NAVIGATION RETOUR -->
+
+         <div class="back-navigation">
+
+          <button id="backButton" type="button">
+            <i class="fa-solid fa-arrow-left"></i>
+             Retour
+           </button>
+
+          <a href="/dashboard-eleve.html" class="home-link">
+            <i class="fa-solid fa-house"></i>
+             Accueil
+          </a>
+
+         </div>
+
+
+            <!-- BARRE SUPÉRIEURE -->
+
+            <header class="topbar">
+
+                <button id="menuToggle" class="menu-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="search-box">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input type="text"
+                        placeholder="Rechercher un cours, un résumé, un quiz...">
+
+                </div>
+
+
+                <div class="topbar-right">
+
+                    <button class="notification-btn">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+
+                    <div class="user-account">
+
+                        <div class="user-avatar">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+
+                        <div class="user-details">
+                            <span>Bonjour,</span>
+                            <strong id="studentTopbarName">Élève</strong>
+                        </div>
+
+                        <i class="fa-solid fa-chevron-down"></i>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+
+            <!-- ESPACE DE BIENVENUE -->
+
+            <section class="welcome-section">
+
+                <div class="welcome-text">
+
+                    <h1>Bienvenue sur EDUSIRA, <span id="studentWelcomeName">élève</span> ! 👋</h1>
+
+                    <p>
+                        Apprends, découvre et progresse chaque jour
+                        avec l'aide de SENKU.
+                    </p>
+
+                    <button class="welcome-btn">
+                        <i class="fa-solid fa-rocket"></i>
+                        Commencer à apprendre
+                    </button>
+
+                </div>
+
+                <div class="welcome-illustration">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+
+            </section>
+
+
+
+            <section class="student-join-panel" id="studentJoinPanel" hidden>
+                <div>
+                    <span class="students-label">RATTACHEMENT À TA CLASSE</span>
+                    <h2>Rejoins ton professeur</h2>
+                    <p>Demande le code de classe à ton professeur puis saisis-le ici. Tu pourras ensuite retrouver ses cours publiés.</p>
+                </div>
+                <form id="studentJoinForm">
+                    <label for="teacherCode">Code de ton professeur</label>
+                    <div class="student-join-controls">
+                        <input id="teacherCode" name="code" type="text" placeholder="Ex. CL-AB12CDE" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                        <button type="submit">Rejoindre la classe</button>
+                    </div>
+                    <p id="joinFeedback" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+            <section class="student-identity-strip" aria-label="Mon profil scolaire">
+                <div><span>Mon niveau</span><strong id="studentGrade">—</strong></div>
+                <div><span>Mon professeur</span><strong id="studentTeacher">Pas encore rattaché</strong></div>
+            </section>
+            <p id="studentSpaceStatus" class="student-space-status" role="status" aria-live="polite">Chargement de ton espace...</p>
+
+            <!-- MES COURS -->
+
+            <section class="courses-section">
+
+                <div class="section-header">
+
+                    <h2>
+                        <i class="fa-solid fa-book-open"></i>
+                        Mes cours
+                    </h2>
+
+                    <a href="/mes-cours-eleve.html">
+                        Voir tous les cours
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </div>
+
+
+                <div class="courses-grid" id="coursesGrid">
+
+                    <!-- Les cours seront ajoutés ici -->
+
+                </div>
+
+            </section>
+
+
+
+            <!-- OUTILS D'APPRENTISSAGE -->
+
+            <section class="learning-tools">
+
+                <!-- RÉSUMÉ IA -->
+
+                <div class="tool-card summary-card">
+
+                    <h2>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        Résumé IA
+                    </h2>
+
+                    <p>
+                        Obtiens un résumé simple et rapide
+                        de tes cours avec SENKU.
+                    </p>
+
+                    <button type="button" class="student-senku-action" data-prompt="Aide-moi à faire un résumé simple de ma leçon.">
+                        Demander un résumé à SENKU
+                    </button>
+
+                </div>
+
+
+                <!-- QUIZ -->
+
+                <div class="tool-card quiz-card">
+
+                    <h2>
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        Quiz
+                    </h2>
+
+                    <p>
+                        Teste tes connaissances avec
+                        des quiz interactifs.
+                    </p>
+
+                    <button type="button" disabled aria-disabled="true" title="Les quiz seront ajoutés dans une prochaine version.">
+                        Quiz bientôt disponible
+                    </button>
+
+                </div>
+
+
+                <!-- PROGRESSION -->
+
+                <div class="tool-card progress-card">
+
+                    <h2>
+                        <i class="fa-solid fa-chart-line"></i>
+                        Ma progression
+                    </h2>
+
+                    <div class="progress-content">
+
+                        <div class="progress-circle">
+                            <span id="studentProgressValue">Non évalué</span>
+                        </div>
+
+                        <div class="progress-details">
+
+                            <p>
+                                <i class="fa-solid fa-book"></i>
+                                Cours publiés : <strong id="studentCourseCount">0</strong>
+                            </p>
+
+                            <p>
+                                <i class="fa-solid fa-circle-check"></i>
+                                Quiz réalisés : <strong id="studentQuizCount">0</strong>
+                            </p>
+
+                            <p>
+                                <i class="fa-solid fa-chart-column"></i>
+                                Réussite : <strong id="studentSuccessRate">Non évaluée</strong>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- DERNIÈRES ACTIVITÉS ET ACTUALITÉS -->
+
+            <section class="bottom-section">
+
+
+                <div class="recent-courses">
+
+                    <h2>
+                        <i class="fa-solid fa-thumbtack"></i>
+                        Mes derniers cours consultés
+                    </h2>
+
+                    <div id="recentCourses">
+
+                        <p>Aucun cours consulté pour le moment.</p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="news-section">
+
+                    <h2>
+                        <i class="fa-solid fa-bell"></i>
+                        Actualités
+                    </h2>
+
+                    <div class="news-card">
+
+                        <i class="fa-solid fa-bullhorn"></i>
+
+                        <div>
+                            <h3>Bienvenue sur EDUSIRA !</h3>
+
+                            <p>
+                                Prépare-toi à découvrir
+                                une nouvelle façon d'apprendre.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ASSISTANT SENKU -->
+
+            <button type="button" class="senku-button" id="senkuButton">
+
+                <i class="fa-solid fa-robot"></i>
+
+                <span>Besoin d'aide ? SENKU est là !</span>
+
+            </button>
+
+
+        </main>
+
+    </div>
+
+
+    <script src="dashboard-eleve.js"></script>
+    <script src="edusira-motion.js" defer></script>
+
+</body>
+
+</html>

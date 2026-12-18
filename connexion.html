@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EDUSIRA | Connexion</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="edusira-motion.css">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- LOGO EDUSIRA -->
+        <div class="logo">
+            <img src="logo-edusira.jpeg" alt="Logo EDUSIRA">
+             <P>EDUSIRA</P>
+            <p>Connectez-vous à votre espace</p>
+
+        </div>
+
+        <!-- FORMULAIRE DE CONNEXION -->
+        <form class="login-form" id="connexionForm">
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Adresse e-mail"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Mot de passe"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="button" class="forgot-password" id="forgotPasswordBtn">
+                Mot de passe oublié ?
+            </button>
+
+            <button type="submit" class="btn btn-login">
+                Se connecter
+            </button>
+
+        </form>
+
+        <!-- LIEN D'INSCRIPTION -->
+        <p class="register-link">
+            Vous n'avez pas de compte ?
+            <a href="inscription.html">Créer un compte</a>
+        </p>
+        <p class="page-return"><a href="/">← Retour à l'accueil</a></p>
+
+    </main>
+
+    <script src="connexion.js"></script>
+    <script src="edusira-motion.js" defer></script>
+</body>
+
+</html>

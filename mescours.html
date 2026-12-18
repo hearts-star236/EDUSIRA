@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EDUSIRA | Mes cours</title>
+
+    <link rel="stylesheet" href="mescours.css">
+    <link rel="stylesheet" href="edusira-motion.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- BARRE LATÉRALE -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <h2>EDUSIRA</h2>
+                <p>Espace enseignant</p>
+            </div>
+
+            <nav class="sidebar-menu" aria-label="Navigation principale">
+
+                <a href="dashboard-enseignant.html">Dashboard</a>
+
+                <a href="meseleves.html">Mes élèves</a>
+
+                <a href="mescours.html" class="active">Mes cours</a>
+
+                <a href="senku.html">SENKU – Assistant pédagogique</a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="/parametres.html">Paramètres</a>
+                <a href="/deconnexion">Déconnexion</a>
+                <a href="/administrateur.html">Administration</a>
+            </div>
+
+        </aside>
+
+
+        <!-- CONTENU PRINCIPAL -->
+
+        <main class="main-content">
+
+            <!-- MENU MOBILE -->
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Ouvrir le menu"
+                aria-expanded="false"
+                aria-controls="sidebar">
+
+                ☰
+
+            </button>
+
+
+            <!-- EN-TÊTE -->
+
+            <header class="topbar">
+
+                <a class="edusira-back-link" href="/dashboard-enseignant.html">← Tableau de bord</a>
+                <div>
+                    <h1>Mes cours 📚</h1>
+                    <p>Créez, organisez et gérez vos contenus pédagogiques.</p>
+                </div>
+
+                <div class="teacher-profile">
+                    <span>Notifications</span>
+                    <div class="profile-avatar">EN</div>
+                </div>
+
+            </header>
+
+
+            <!-- CONTENU DES COURS -->
+
+            <section class="dashboard-content">
+
+                <div class="welcome-section">
+
+                    <h2>Gestion de mes cours</h2>
+
+                    <p>
+                        Retrouvez vos cours et gérez vos ressources pédagogiques.
+                    </p>
+
+                </div>
+
+
+                <!-- STATISTIQUES -->
+
+                <div class="stats-container">
+
+                    <div class="stat-card">
+                        <h3>Total des cours</h3>
+                        <p id="totalCourses">0</p>
+                        <span>Tous vos cours</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Cours publiés</h3>
+                        <p id="publishedCourses">0</p>
+                        <span>Disponibles aux élèves</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Brouillons</h3>
+                        <p id="draftCourses">0</p>
+                        <span>En préparation</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Niveaux concernés</h3>
+                        <p id="totalLevels">0</p>
+                        <span>Niveaux scolaires</span>
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="courses-header">
+
+                    <div>
+                        <h2>Bibliothèque de cours</h2>
+                        <p>Organisez vos contenus pédagogiques.</p>
+                    </div>
+
+                    <button type="button" id="addCourseBtn">
+                        + Ajouter un cours
+                    </button>
+
+                </div>
+
+
+                <!-- RECHERCHE ET FILTRES -->
+
+                <div class="courses-toolbar">
+
+                    <input
+                        type="search"
+                        id="courseSearch"
+                        placeholder="Rechercher un cours..."
+                        aria-label="Rechercher un cours"
+                    >
+
+                    <select id="subjectFilter" aria-label="Filtrer par matière">
+
+                        <option value="all">Toutes les matières</option>
+                        <option value="Mathématiques">Mathématiques</option>
+                        <option value="Français">Français</option>
+                        <option value="Sciences">Sciences et Technologie</option>
+                        <option value="Histoire-Géographie">Histoire-Géographie</option>
+                        <option value="EDHC">Éducation aux droits de l’Homme et à la citoyenneté (EDHC)</option>
+                        <option value="EPS">Éducation physique et sportive (EPS)</option>
+                        <option value="AEC">Activités d’expression et de création (AEC)</option>
+                        <option value="Anglais">Anglais (complémentaire)</option>
+
+                    </select>
+
+                    <select id="levelFilter" aria-label="Filtrer par niveau">
+
+                        <option value="all">Tous les niveaux</option>
+                        <option value="CP1">CP1</option>
+                        <option value="CP2">CP2</option>
+                        <option value="CE1">CE1</option>
+                        <option value="CE2">CE2</option>
+                        <option value="CM1">CM1</option>
+                        <option value="CM2">CM2</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- LISTE DES COURS -->
+
+                <div class="courses-grid" id="coursesGrid">
+                    <!-- Les cours seront ajoutés avec JavaScript -->
+                </div>
+
+
+                <!-- MESSAGE SI AUCUN COURS -->
+
+                <div class="empty-courses" id="emptyCourses">
+
+                    <div>📚</div>
+
+                    <h3>Aucun cours pour le moment</h3>
+
+                    <p>
+                        Commencez par ajouter votre premier cours pédagogique.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- VOILE DE FOND -->
+
+            <div class="panel-overlay" id="panelOverlay"></div>
+
+
+            <!-- PANNEAU D'AJOUT DE COURS -->
+
+            <aside class="course-panel" id="coursePanel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>Ajouter un cours</h2>
+                        <p>Créez un nouveau contenu pédagogique.</p>
+                    </div>
+
+                    <button type="button" id="closePanelBtn">✕</button>
+
+                </div>
+
+
+                <form id="courseForm">
+
+                    <label for="courseName">Nom du cours</label>
+
+                    <input
+                        type="text"
+                        id="courseName"
+                        placeholder="Ex : Les fractions"
+                        required
+                    >
+
+
+                    <label for="courseSubject">Matière</label>
+
+                    <select id="courseSubject" required>
+                        <option value="">Choisir une matière</option>
+                        <option value="Mathématiques">Mathématiques</option>
+                        <option value="Français">Français</option>
+                        <option value="Sciences">Sciences et Technologie</option>
+                        <option value="Histoire-Géographie">Histoire-Géographie</option>
+                        <option value="EDHC">Éducation aux droits de l’Homme et à la citoyenneté (EDHC)</option>
+                        <option value="EPS">Éducation physique et sportive (EPS)</option>
+                        <option value="AEC">Activités d’expression et de création (AEC)</option>
+                        <option value="Anglais">Anglais (complémentaire)</option>
+                    </select>
+
+
+                    <label for="courseLevel">Classe</label>
+
+                    <select id="courseLevel" required>
+                        <option value="">Choisir une classe</option>
+                        <option value="CP1">CP1</option>
+                        <option value="CP2">CP2</option>
+                        <option value="CE1">CE1</option>
+                        <option value="CE2">CE2</option>
+                        <option value="CM1">CM1</option>
+                        <option value="CM2">CM2</option>
+                    </select>
+
+
+                    <label for="courseChapter">Chapitre</label>
+
+                    <input
+                        type="text"
+                        id="courseChapter"
+                        placeholder="Ex : Les nombres décimaux"
+                        required
+                    >
+
+
+                    <label for="courseLesson">Leçon</label>
+
+                    <input
+                        type="text"
+                        id="courseLesson"
+                        placeholder="Ex : Addition des nombres décimaux"
+                        required
+                    >
+
+
+                    <label for="courseDescription">Description du cours</label>
+
+                    <textarea
+                        id="courseDescription"
+                        placeholder="Présentez brièvement votre cours..."
+                        rows="4"
+                    ></textarea>
+
+
+                    <!-- IMPORTATION DU PDF -->
+
+                    <label for="coursePDF">Document du cours (PDF)</label>
+
+                    <div class="pdf-upload-container">
+
+                        <input
+                            type="file"
+                            id="coursePDF"
+                            accept=".pdf,application/pdf"
+                            required
+                        >
+
+                        <p id="pdfFileName">
+                            Aucun fichier sélectionné.
+                        </p>
+
+                    </div>
+
+
+                    <!-- STATUT DU COURS -->
+
+                    <label for="courseStatus">Statut du cours</label>
+
+                    <select id="courseStatus">
+                        <option value="draft">Brouillon</option>
+                        <option value="published">Publié</option>
+                    </select>
+
+
+                    <!-- BOUTONS -->
+
+                    <div class="panel-actions">
+
+                        <button type="button" id="cancelCourseBtn">
+                            Annuler
+                        </button>
+
+                        <button type="submit">
+                            Enregistrer le cours
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </aside>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="mescours.js"></script>
+
+    <script src="edusira-motion.js" defer></script>
+</body>
+
+</html>

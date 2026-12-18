@@ -1,0 +1,694 @@
+/* ==========================================================
+   EDUSIRA — THÈME BLANC CASSÉ / BLEU ARDOISE / VERT SAUGE
+   Couleurs : 60 % ivoire, 30 % ardoise, 10 % sauge.
+   Animations vivantes mais douces, sans effet futuriste excessif.
+   Le logo officiel et les fonctions métier ne sont pas modifiés.
+========================================================== */
+:root {
+    --edusira-ivory: #F6F4EE;
+    --edusira-paper: #FFFEFB;
+    --edusira-slate: #34485A;
+    --edusira-slate-deep: #293D4E;
+    --edusira-slate-soft: #526779;
+    --edusira-sage: #8EA58E;
+    --edusira-sage-deep: #647F67;
+    --edusira-sage-soft: #E7EDE5;
+    --edusira-line: #E4E4DB;
+    --edusira-muted: #788477;
+    --edusira-shadow: 0 12px 30px rgba(52, 72, 90, .08);
+    --edusira-shadow-hover: 0 18px 38px rgba(52, 72, 90, .14);
+}
+
+html { scroll-behavior: smooth; }
+body {
+    background-color: var(--edusira-ivory) !important;
+    color: var(--edusira-slate) !important;
+    background-image:
+        radial-gradient(ellipse at 12% 9%, rgba(142,165,142,.12), transparent 28%),
+        radial-gradient(ellipse at 88% 82%, rgba(142,165,142,.09), transparent 30%);
+}
+
+/* Pages d'accueil, connexion et inscription */
+.welcome-container,
+.login-container,
+.inscription-container {
+    background: var(--edusira-paper) !important;
+    color: var(--edusira-slate) !important;
+    border: 1px solid rgba(52,72,90,.07);
+    box-shadow: 0 22px 55px rgba(52,72,90,.10) !important;
+    animation: edusira-card-arrive .72s cubic-bezier(.2,.8,.2,1) both;
+}
+.welcome-container { position: relative; overflow: visible; }
+.logo h1,
+.inscription-container h1,
+.inscription-container h2,
+.login-container .logo p:first-of-type {
+    color: var(--edusira-slate) !important;
+}
+.logo p,
+.inscription-container > p,
+.login-container .logo p:last-child,
+.register-link,
+.page-return {
+    color: var(--edusira-muted) !important;
+}
+.btn,
+.inscription-container button[type="submit"] {
+    border-radius: 14px;
+    transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, background .28s ease;
+}
+.btn-login,
+.inscription-container button[type="submit"] {
+    background: var(--edusira-sage-deep) !important;
+    color: #fff !important;
+    border: 1px solid var(--edusira-sage-deep) !important;
+    box-shadow: 0 9px 20px rgba(100,127,103,.22) !important;
+}
+.btn-login:hover,
+.inscription-container button[type="submit"]:hover {
+    background: #58745C !important;
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 15px 28px rgba(100,127,103,.27) !important;
+}
+.btn-register {
+    color: var(--edusira-slate) !important;
+    background: var(--edusira-sage-soft) !important;
+    border: 1px solid rgba(100,127,103,.35) !important;
+}
+.btn-register:hover { background: #DCE7DA !important; transform: translateY(-4px); }
+.forgot-password,
+.register-link a,
+.page-return a,
+.edusira-admin-footer { color: var(--edusira-sage-deep) !important; }
+.login-form input,
+.inscription-container input,
+.inscription-container select {
+    color: var(--edusira-slate) !important;
+    background: #fff !important;
+    border: 1px solid #D9DED5 !important;
+    border-radius: 12px !important;
+    transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.login-form input:focus,
+.inscription-container input:focus,
+.inscription-container select:focus {
+    border-color: var(--edusira-sage) !important;
+    box-shadow: 0 0 0 4px rgba(142,165,142,.17) !important;
+    transform: translateY(-1px);
+    outline: none;
+}
+.color-dots .blue { background: var(--edusira-slate) !important; }
+.color-dots .red { background: var(--edusira-sage) !important; }
+.color-dots .orange { background: #C8B38A !important; }
+
+/* Espaces enseignant : ardoise pour la navigation, ivoire pour le contenu */
+.dashboard-container,
+.senku-container { background: var(--edusira-ivory) !important; }
+.dashboard-container .sidebar,
+.senku-container .sidebar {
+    background: var(--edusira-slate-deep) !important;
+    color: var(--edusira-paper) !important;
+    box-shadow: 8px 0 28px rgba(41,61,78,.08);
+}
+.sidebar .logo h2,
+.sidebar-header h2 { color: var(--edusira-paper) !important; }
+.sidebar .logo p,
+.menu-title { color: rgba(255,254,251,.68) !important; }
+.sidebar-menu a,
+.sidebar-bottom a { transition: color .24s ease, background .24s ease, transform .24s ease, box-shadow .24s ease !important; }
+.sidebar-menu a:hover,
+.sidebar-bottom a:hover {
+    background: rgba(142,165,142,.20) !important;
+    color: #fff !important;
+    transform: translateX(5px);
+}
+.sidebar-menu a.active {
+    background: var(--edusira-sage-deep) !important;
+    color: #fff !important;
+    box-shadow: 0 7px 18px rgba(20,35,25,.17);
+}
+.main-content { background: transparent !important; }
+.topbar {
+    background: rgba(255,254,251,.94) !important;
+    color: var(--edusira-slate) !important;
+    border-bottom: 1px solid var(--edusira-line) !important;
+    box-shadow: 0 5px 20px rgba(52,72,90,.035) !important;
+}
+.topbar h1,
+.topbar h2,
+.topbar h3,
+.welcome-section h2,
+.senku-header h2 { color: var(--edusira-slate) !important; }
+.topbar p,
+.welcome-section p { color: var(--edusira-muted) !important; }
+.edusira-back-link,
+.return-dashboard-button { color: var(--edusira-sage-deep) !important; }
+.menu-toggle {
+    background: var(--edusira-sage-deep) !important;
+    color: #fff !important;
+    border-radius: 12px !important;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.menu-toggle:hover { transform: rotate(-5deg) scale(1.06); box-shadow: 0 8px 18px rgba(100,127,103,.22); }
+.profile-avatar { background: var(--edusira-sage-soft) !important; color: var(--edusira-slate) !important; }
+
+/* Cartes : relief, petit rebond et liseré sauge */
+.stat-card,
+.student-summary-card,
+.dashboard-card,
+.course-card,
+.senku-card,
+.settings-wrap,
+.settings-card {
+    background: var(--edusira-paper) !important;
+    border: 1px solid var(--edusira-line) !important;
+    box-shadow: var(--edusira-shadow) !important;
+    border-radius: 18px !important;
+    transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease, border-color .32s ease !important;
+}
+.stat-card::before,
+.course-card::before { background: var(--edusira-sage) !important; }
+.stat-card:hover,
+.student-summary-card:hover,
+.dashboard-card:hover,
+.course-card:hover,
+.senku-card:hover {
+    transform: translateY(-7px) rotate(-.35deg) !important;
+    box-shadow: var(--edusira-shadow-hover) !important;
+    border-color: rgba(142,165,142,.65) !important;
+}
+.stat-card h3,
+.stat-card span,
+.student-summary-card span { color: var(--edusira-muted) !important; }
+.stat-card p,
+.stat-card strong,
+.student-summary-card strong { color: var(--edusira-slate) !important; }
+.course-banner { background: linear-gradient(135deg, var(--edusira-slate), #607667) !important; }
+.course-level,
+.course-status.published { background: var(--edusira-sage-soft) !important; color: var(--edusira-sage-deep) !important; }
+.course-actions button,
+.student-view-btn,
+.settings-actions a,
+button[type="submit"] {
+    transition: transform .25s ease, box-shadow .25s ease, background .25s ease !important;
+}
+.course-actions button:hover,
+.student-view-btn:hover,
+.settings-actions a:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(100,127,103,.18); }
+.student-view-btn,
+.course-actions button,
+.settings-actions a { background: var(--edusira-sage-deep) !important; color: #fff !important; }
+.settings-actions a.secondary { background: var(--edusira-sage-soft) !important; color: var(--edusira-slate) !important; }
+.students-table th { background: var(--edusira-slate) !important; color: #fff !important; }
+.students-table td { color: var(--edusira-slate) !important; }
+.students-table tbody tr:hover { background: var(--edusira-sage-soft) !important; }
+.student-progress-track span,
+.capacity-progress-bar { background: linear-gradient(90deg, #8EA58E, #647F67) !important; }
+
+/* SENKU : chaleureux, accueillant et ludique */
+.senku-container .topbar { background: rgba(255,254,251,.96) !important; }
+.senku-container .chat-area { background: var(--edusira-ivory) !important; }
+.senku-container .welcome-screen h1 { color: var(--edusira-slate) !important; }
+.senku-container .welcome-screen > p { color: var(--edusira-muted) !important; }
+.assistant-avatar,
+.welcome-icon:not(.welcome-mascot) { background: var(--edusira-sage-soft) !important; color: var(--edusira-slate) !important; }
+.assistant-info span { color: var(--edusira-sage-deep) !important; }
+.new-chat,
+.send-button,
+.voice-button {
+    background: var(--edusira-sage-deep) !important;
+    color: #fff !important;
+    box-shadow: 0 7px 17px rgba(100,127,103,.18);
+}
+.new-chat:hover,
+.send-button:hover,
+.voice-button:hover { background: #58745C !important; transform: translateY(-3px); }
+.suggestion-card {
+    background: var(--edusira-paper) !important;
+    color: var(--edusira-slate) !important;
+    border: 1px solid var(--edusira-line) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 20px rgba(52,72,90,.06);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, border-color .3s ease !important;
+}
+.suggestion-card:hover {
+    transform: translateY(-7px) scale(1.015) !important;
+    border-color: rgba(142,165,142,.7) !important;
+    box-shadow: 0 16px 28px rgba(100,127,103,.14) !important;
+}
+.input-container {
+    background: var(--edusira-paper) !important;
+    border-color: var(--edusira-line) !important;
+}
+.input-container:focus-within {
+    border-color: var(--edusira-sage) !important;
+    box-shadow: 0 0 0 4px rgba(142,165,142,.14), 0 10px 22px rgba(52,72,90,.06) !important;
+}
+.message.user .message-content { background: var(--edusira-sage-soft) !important; color: var(--edusira-slate) !important; }
+.message.assistant .message-content { background: var(--edusira-paper) !important; color: var(--edusira-slate) !important; }
+.voice-button.is-recording { background: #A85D55 !important; }
+.voice-status.is-active { color: #A85D55 !important; }
+.voice-status.is-processing { color: var(--edusira-sage-deep) !important; }
+
+/* Animations d'entrée et interactions */
+@keyframes edusira-card-arrive {
+    0% { opacity: 0; transform: translateY(20px) scale(.985); }
+    70% { opacity: 1; transform: translateY(-3px) scale(1.005); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes edusira-rise-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes edusira-float-word {
+    0%, 100% { transform: translate3d(0,0,0) rotate(-2deg); }
+    50% { transform: translate3d(7px,-13px,0) rotate(2deg); }
+}
+@keyframes edusira-float-word-alt {
+    0%, 100% { transform: translate3d(0,0,0) rotate(2deg); }
+    50% { transform: translate3d(-8px,10px,0) rotate(-2deg); }
+}
+@keyframes edusira-sage-glow {
+    0%, 100% { box-shadow: 0 5px 14px rgba(100,127,103,.10); }
+    50% { box-shadow: 0 9px 22px rgba(100,127,103,.22); }
+}
+@keyframes edusira-progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.edusira-reveal { animation: edusira-rise-in .72s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--edusira-delay, 0ms); }
+.stat-card, .student-summary-card, .course-card, .suggestion-card { transform-origin: center bottom; }
+.stats-container > *,
+.courses-grid > *,
+.suggestion-grid > * { animation: edusira-card-arrive .68s cubic-bezier(.2,.8,.2,1) both; }
+.stats-container > :nth-child(2), .courses-grid > :nth-child(2), .suggestion-grid > :nth-child(2) { animation-delay: .08s; }
+.stats-container > :nth-child(3), .courses-grid > :nth-child(3), .suggestion-grid > :nth-child(3) { animation-delay: .16s; }
+.stats-container > :nth-child(4), .courses-grid > :nth-child(4), .suggestion-grid > :nth-child(4) { animation-delay: .24s; }
+.student-progress-track span,
+.capacity-progress-bar { transform-origin: left center; animation: edusira-progress-fill 1.2s .25s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Textes flottants décoratifs : ajoutés par edusira-motion.js */
+.edusira-motion-stage { position: relative !important; isolation: isolate; }
+.edusira-floating-words {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: visible;
+}
+.edusira-float-word {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border: 1px solid rgba(100,127,103,.22);
+    border-radius: 999px;
+    background: rgba(255,254,251,.92);
+    color: var(--edusira-sage-deep);
+    box-shadow: 0 7px 18px rgba(52,72,90,.08);
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: .10em;
+    white-space: nowrap;
+    animation: edusira-float-word 6.5s ease-in-out infinite;
+    backdrop-filter: blur(5px);
+}
+.edusira-float-word:nth-child(1) { top: -12px; right: 7%; }
+.edusira-float-word:nth-child(2) { top: 48%; left: -18px; animation: edusira-float-word-alt 7.5s ease-in-out infinite; animation-delay: -2s; }
+.edusira-float-word:nth-child(3) { bottom: -12px; right: 24%; animation-delay: -3s; }
+.edusira-page-home .edusira-float-word,
+.edusira-page-senku .edusira-float-word { font-size: 11px; padding: 9px 14px; }
+.edusira-page-senku .welcome-icon.welcome-mascot { filter: drop-shadow(0 13px 16px rgba(52,72,90,.13)); }
+.edusira-page-senku .assistant-avatar-mascot img,
+.edusira-page-senku .welcome-icon.welcome-mascot img {
+    animation: senku-mascot-float 4.8s ease-in-out infinite;
+}
+.edusira-page-senku .welcome-icon.welcome-mascot img:hover { transform: scale(1.045) rotate(2deg); }
+
+/* Administration : même palette, même douceur */
+.admin-shell { color: var(--edusira-slate) !important; }
+.admin-card { background: var(--edusira-paper) !important; border-color: var(--edusira-line) !important; box-shadow: var(--edusira-shadow) !important; }
+.admin-brand h1 { color: var(--edusira-slate) !important; }
+.admin-back, .admin-code-grid strong { color: var(--edusira-sage-deep) !important; }
+.admin-mark { background: var(--edusira-slate) !important; }
+.admin-login-form, .admin-code-form { background: var(--edusira-sage-soft) !important; border-color: var(--edusira-line) !important; }
+.admin-code-row button { background: var(--edusira-sage-deep) !important; }
+.admin-code-grid button:hover { border-color: var(--edusira-sage) !important; box-shadow: var(--edusira-shadow-hover) !important; }
+
+/* Accessibilité et adaptation aux petits écrans */
+@media (max-width: 760px) {
+    .edusira-floating-words { opacity: .82; }
+    .edusira-float-word { font-size: 9px; padding: 6px 9px; }
+    .edusira-float-word:nth-child(2) { left: -5px; }
+    .dashboard-content { padding: 22px 18px !important; }
+}
+@media (max-width: 480px) {
+    .edusira-float-word:nth-child(2) { display: none; }
+    .edusira-float-word:nth-child(1) { top: -9px; right: 2%; }
+    .edusira-float-word:nth-child(3) { bottom: -9px; right: 8%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+
+/* ==========================================================
+   EDUSIRA — RESPONSIVE MOBILE & TABLETTE
+   Complément à edusira-motion.css : mise en page tactile,
+   navigation latérale en tiroir et zones de lecture adaptées.
+========================================================== */
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img, video, canvas, svg {
+    max-width: 100%;
+}
+
+button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Voile qui accompagne l'ouverture du menu mobile */
+.edusira-mobile-menu-button { display: none; }
+.edusira-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    border: 0;
+    padding: 0;
+    background: rgba(35, 51, 64, .42);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .24s ease, visibility .24s ease;
+    backdrop-filter: blur(2px);
+}
+.edusira-mobile-backdrop.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+body.edusira-menu-open { overflow: hidden !important; }
+
+@media (max-width: 900px) {
+    .dashboard-content { padding: 24px 20px !important; }
+    .stats-container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .dashboard-sections, .senku-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .courses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topbar { gap: 14px; }
+    .students-table-wrapper { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .students-table { min-width: 620px; }
+}
+
+@media (max-width: 768px) {
+    body { min-width: 320px; }
+
+    /* Tiroir de navigation commun aux espaces enseignant et SENKU */
+    .dashboard-container .sidebar,
+    .senku-container .sidebar {
+        display: flex !important;
+        position: fixed !important;
+        inset: 0 auto 0 0 !important;
+        width: min(86vw, 300px) !important;
+        max-width: calc(100vw - 48px) !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        padding: 22px 18px calc(22px + env(safe-area-inset-bottom)) !important;
+        border-radius: 0 20px 20px 0;
+        z-index: 1100 !important;
+        left: 0 !important;
+        top: 0 !important;
+        right: auto !important;
+        bottom: 0 !important;
+        transform: translateX(-105%) !important;
+        visibility: hidden !important;
+        opacity: .98;
+        transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility .28s ease !important;
+        box-shadow: 16px 0 40px rgba(31, 48, 62, .18) !important;
+    }
+    .dashboard-container .sidebar.show,
+    .senku-container .sidebar.show {
+        display: flex !important;
+        transform: translateX(0) !important;
+        visibility: visible !important;
+    }
+
+    .dashboard-container,
+    .senku-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+    .dashboard-container { display: block !important; min-height: 100vh; }
+    .dashboard-container .main-content {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Bouton de menu, toujours accessible au toucher */
+    .dashboard-container .menu-toggle,
+    .senku-container .topbar .menu-toggle,
+    .edusira-mobile-menu-button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        position: fixed !important;
+        top: max(10px, env(safe-area-inset-top)) !important;
+        left: 10px !important;
+        z-index: 1120 !important;
+        width: 46px !important;
+        height: 46px !important;
+        min-width: 46px;
+        min-height: 46px;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid rgba(100,127,103,.20) !important;
+        border-radius: 14px !important;
+        background: var(--edusira-paper, #FFFEFB) !important;
+        color: var(--edusira-slate, #34485A) !important;
+        box-shadow: 0 6px 18px rgba(52,72,90,.12) !important;
+        font-size: 23px !important;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .dashboard-container .menu-toggle:active,
+    .senku-container .topbar .menu-toggle:active,
+    .edusira-mobile-menu-button:active { transform: scale(.96); }
+
+    .dashboard-container .main-content > .topbar,
+    .senku-container .main-content > .topbar {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 72px !important;
+        height: auto !important;
+        padding: 14px 14px 14px 68px !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 10px 14px !important;
+    }
+    .topbar h1 { font-size: clamp(17px, 4.4vw, 21px) !important; line-height: 1.25; }
+    .topbar p { font-size: 12px !important; line-height: 1.45; }
+    .topbar .teacher-profile { margin-left: auto; gap: 8px; font-size: 12px; }
+    .teacher-profile .profile-avatar { width: 38px; height: 38px; }
+
+    .dashboard-content { padding: 20px 14px calc(24px + env(safe-area-inset-bottom)) !important; }
+    .welcome-section { margin-bottom: 20px !important; }
+    .welcome-section h2 { font-size: clamp(18px, 4.8vw, 22px) !important; line-height: 1.3; }
+    .welcome-section p { font-size: 13px !important; line-height: 1.5; }
+    .stats-container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+    .stat-card { min-width: 0; padding: 16px 13px !important; border-radius: 16px !important; }
+    .stat-card h3 { font-size: 12px !important; }
+    .stat-card p, .stat-card strong { font-size: clamp(21px, 6vw, 28px) !important; overflow-wrap: anywhere; }
+    .dashboard-sections, .senku-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+    .dashboard-card, .capacity-section, .students-section { min-width: 0; padding: 17px !important; }
+    .capacity-header { align-items: flex-start !important; flex-direction: column !important; gap: 10px !important; }
+    .capacity-info { width: 100%; }
+    .students-toolbar, .courses-toolbar { grid-template-columns: 1fr !important; display: grid !important; gap: 10px !important; }
+    .students-toolbar input, .students-toolbar select,
+    .courses-toolbar input, .courses-toolbar select { width: 100% !important; min-width: 0 !important; }
+    .students-table-wrapper { width: 100%; max-width: 100%; overflow-x: auto !important; border-radius: 12px; }
+    .students-table { min-width: 610px; }
+    .students-table th, .students-table td { white-space: nowrap; }
+
+    /* Page Mes cours : cartes sur une colonne et panneaux accessibles */
+    .courses-header { align-items: stretch !important; flex-direction: column !important; gap: 12px; }
+    .courses-header button, #addCourseBtn { width: 100% !important; min-height: 46px; }
+    .courses-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+    .course-card { min-width: 0; }
+    .panel-overlay { align-items: flex-end !important; padding: 0 !important; }
+    .course-panel { width: 100% !important; max-width: 100% !important; max-height: 92vh !important; max-height: 92dvh !important; overflow-y: auto !important; border-radius: 20px 20px 0 0 !important; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)) !important; }
+    .panel-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .panel-actions button { flex: 1 1 130px; min-height: 44px; }
+
+    /* Paramètres : le bouton de menu ajouté par le script conserve l'accès aux autres espaces */
+    .settings-wrap { width: auto !important; max-width: none !important; margin: 18px 12px !important; padding: 18px 15px !important; }
+    .settings-row { align-items: flex-start !important; flex-direction: column !important; gap: 5px !important; }
+    .settings-value { text-align: left !important; overflow-wrap: anywhere; }
+    .settings-actions { display: grid !important; grid-template-columns: 1fr !important; }
+    .settings-actions a { justify-content: center; min-height: 44px; }
+
+    /* Connexion et inscription */
+    .welcome-container, .login-container, .inscription-container {
+        width: calc(100% - 28px) !important;
+        max-width: 480px !important;
+        margin: 18px auto !important;
+        padding: 24px 18px !important;
+        border-radius: 20px !important;
+    }
+    .inscription-container form { width: 100%; }
+    .inscription-container input, .inscription-container select,
+    .login-form input { width: 100%; min-height: 46px; font-size: 16px !important; }
+    .inscription-container button[type="submit"], .login-container button { min-height: 46px; }
+
+    /* SENKU : la conversation occupe l'écran et la zone de saisie reste visible */
+    .senku-container {
+        display: flex !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+    .senku-container .main-content {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+    .senku-container .topbar {
+        flex: 0 0 auto !important;
+        min-height: 68px !important;
+        height: auto !important;
+        padding: 10px 12px 10px 66px !important;
+        gap: 8px !important;
+    }
+    .senku-container .assistant-info { min-width: 0; margin: 0 auto 0 0 !important; gap: 9px !important; }
+    .senku-container .assistant-info h3 { font-size: 15px !important; }
+    .senku-container .assistant-info span { font-size: 11px !important; }
+    .senku-container .assistant-avatar { width: 38px !important; height: 38px !important; flex: 0 0 38px; }
+    .senku-container .profile-button { width: 36px; height: 36px; flex: 0 0 36px; }
+    .senku-container .chat-area {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        padding: 18px 12px !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+    }
+    .senku-container .welcome-screen { width: 100% !important; max-width: 100% !important; margin: auto 0 !important; }
+    .senku-container .welcome-screen h1 { font-size: clamp(20px, 5.6vw, 25px) !important; line-height: 1.25; }
+    .senku-container .welcome-screen > p { font-size: 13px !important; line-height: 1.5; margin-bottom: 18px !important; }
+    .senku-container .welcome-icon.welcome-mascot { width: min(124px, 36vw) !important; height: auto !important; margin: 0 auto 12px !important; }
+    .senku-container .suggestion-grid { grid-template-columns: 1fr !important; width: 100% !important; gap: 9px !important; }
+    .senku-container .suggestion-card { width: 100% !important; padding: 13px 14px !important; text-align: left; }
+    .senku-container .messages-container { width: 100% !important; max-width: 100% !important; }
+    .senku-container .message { max-width: 94% !important; gap: 8px !important; }
+    .senku-container .message-content { max-width: 100%; padding: 11px 13px !important; font-size: 14px !important; line-height: 1.5 !important; overflow-wrap: anywhere; }
+    .senku-container .message-avatar { width: 30px !important; height: 30px !important; min-width: 30px !important; }
+    .senku-container .chat-footer {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        padding: 9px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+    }
+    .senku-container .input-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 8px !important;
+        gap: 7px !important;
+        border-radius: 16px !important;
+        align-items: flex-end !important;
+    }
+    .senku-container .input-container textarea {
+        flex: 1 1 80px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 16px !important;
+        line-height: 1.4;
+        max-height: 110px !important;
+    }
+    .senku-container .attachment-button { display: none !important; }
+    .senku-container .voice-button,
+    .senku-container .send-button {
+        display: inline-flex !important;
+        flex: 0 0 42px !important;
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px !important;
+    }
+    .senku-container .input-options { width: 100% !important; margin-top: 7px !important; gap: 5px !important; font-size: 10px !important; line-height: 1.35; }
+    .senku-container .voice-status { text-align: center; }
+
+    /* Administration */
+    .admin-shell { width: 100%; padding: 16px 12px calc(20px + env(safe-area-inset-bottom)) !important; }
+    .admin-card { padding: 20px 16px !important; border-radius: 18px !important; }
+    .admin-code-row { flex-direction: column !important; }
+    .admin-code-row input, .admin-code-row button { width: 100%; min-height: 46px; }
+    .admin-code-grid { grid-template-columns: 1fr !important; }
+
+    /* Les zones interactives doivent rester faciles à toucher */
+    .dashboard-container button, .dashboard-container .sidebar a,
+    .senku-container button, .senku-container .sidebar a,
+    .settings-actions a, .welcome-buttons a {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; }
+    .stat-card { padding: 14px 10px !important; }
+    .stat-card h3 { font-size: 11px !important; }
+    .stat-card span { font-size: 11px !important; }
+    .dashboard-content { padding-left: 11px !important; padding-right: 11px !important; }
+    .students-table { min-width: 590px; }
+    .senku-container .topbar { padding-right: 9px !important; }
+    .senku-container .assistant-info span { display: none; }
+    .senku-container .chat-area { padding: 14px 9px !important; }
+    .senku-container .chat-footer { padding-left: 8px !important; padding-right: 8px !important; }
+    .senku-container .input-container { gap: 5px !important; }
+    .senku-container .voice-button, .senku-container .send-button { flex-basis: 40px !important; width: 40px !important; height: 40px !important; min-width: 40px; min-height: 40px; }
+    .edusira-float-word { font-size: 8px !important; padding: 5px 7px !important; letter-spacing: .05em !important; }
+}
+
+@media (max-width: 360px) {
+    .stats-container { grid-template-columns: 1fr !important; }
+    .teacher-profile > span { display: none; }
+    .senku-container .assistant-avatar { display: none; }
+    .senku-container .message { max-width: 100% !important; }
+    .senku-container .input-container textarea { flex-basis: 55px !important; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .stat-card:hover, .student-summary-card:hover, .dashboard-card:hover,
+    .course-card:hover, .suggestion-card:hover {
+        transform: none !important;
+        box-shadow: var(--edusira-shadow, 0 12px 30px rgba(52,72,90,.08)) !important;
+    }
+    .sidebar-menu a:hover, .sidebar-bottom a:hover { transform: none !important; }
+    .stat-card:active, .course-card:active, .suggestion-card:active { transform: scale(.985) !important; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    .senku-container .topbar { min-height: 58px !important; }
+    .senku-container .welcome-screen { margin: 8px 0 !important; }
+    .senku-container .welcome-icon.welcome-mascot { width: 72px !important; margin-bottom: 5px !important; }
+    .senku-container .suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .senku-container .chat-area { padding-top: 8px !important; padding-bottom: 8px !important; }
+}

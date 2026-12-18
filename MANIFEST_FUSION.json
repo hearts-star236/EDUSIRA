@@ -1,0 +1,212 @@
+[
+  {
+    "path": ".gitignore",
+    "size": 170,
+    "sha256": "38a81593edf2df6dae7da24b8e910db8da71d176a3f35f52c7e12812d2e1bb92"
+  },
+  {
+    "path": "README_FUSION_EDUSIRA.txt",
+    "size": 4827,
+    "sha256": "fc46da26642aa45e7068d71c3d87164f9963af5a402f2a447a5f9af49c3c65d7"
+  },
+  {
+    "path": "VERIFICATION_FUSION.txt",
+    "size": 1713,
+    "sha256": "8531e7ac4feb4b2425936f9f81543cc706fbea569d41f72aefc007aac61b550c"
+  },
+  {
+    "path": "admin.css",
+    "size": 3323,
+    "sha256": "fba2b3320d51c14fe254651cd8253a7a1073d0202dd51462e79679784a19b384"
+  },
+  {
+    "path": "admin.js",
+    "size": 3283,
+    "sha256": "fb4ad050130084d02a09a71f45fe6799c1239d0a5b86b03a4d01d80bca1c1746"
+  },
+  {
+    "path": "administrateur.html",
+    "size": 3364,
+    "sha256": "1950e74060d5ffb9f8457d6e0885a7fd3e891423db828941b981d25226c4db12"
+  },
+  {
+    "path": "base_donnees.py",
+    "size": 26481,
+    "sha256": "58cc9f3553908c6c198bfcabe33d2655f0bebe22923e398829e4dc3d54929ba3"
+  },
+  {
+    "path": "connexion.html",
+    "size": 1768,
+    "sha256": "64013a505013b32c1ae10a9e9348c4ab62ebeccdfa421faa10de24d3b57cd79d"
+  },
+  {
+    "path": "connexion.js",
+    "size": 1858,
+    "sha256": "6d0a73f48ffc54469a527ef18f5776aa689383d15032e39c7cd284abcdf7c09b"
+  },
+  {
+    "path": "dashboard-eleve.css",
+    "size": 18266,
+    "sha256": "6acd7de04de7357003a6d048533bbd91298a5626eb2275294e2a0efaf65b4f1f"
+  },
+  {
+    "path": "dashboard-eleve.html",
+    "size": 11222,
+    "sha256": "08b76aeb9ae6b7ed63b34e6718abf54e8a257477cfe44fa61dc3dd3396ebee6b"
+  },
+  {
+    "path": "dashboard-eleve.js",
+    "size": 9220,
+    "sha256": "859eae74e30400091f3164862635634fd3493bf92aa09288a150dba4b3cebf5f"
+  },
+  {
+    "path": "dashboard-enseignant.css",
+    "size": 15724,
+    "sha256": "bb595222815a446e2cbf5f9aa5ab8cd328c1d212b9dd8138cbe88a9460972e36"
+  },
+  {
+    "path": "dashboard-enseignant.html",
+    "size": 13104,
+    "sha256": "90ad25a659b3d45fff07d03f9e700c007b21383020dc52894008a435599dfea1"
+  },
+  {
+    "path": "dashboard-enseignant.js",
+    "size": 11875,
+    "sha256": "13e5ffea142f5775064676075c361a2001f2595cc5a20a81a80dc7c6daa85b4d"
+  },
+  {
+    "path": "demarrer_edusira.bat",
+    "size": 516,
+    "sha256": "f70ebf31858cf42ec9d54f485d32b36688b02ea9123c711464c816c6dc8bb5aa"
+  },
+  {
+    "path": "edusira-motion.css",
+    "size": 31263,
+    "sha256": "b05497fe5957bf06c35f8c74b0021faceeb41db5cc6b257737439d42023e009c"
+  },
+  {
+    "path": "edusira-motion.js",
+    "size": 6764,
+    "sha256": "11dc733faee76db56ca43af95454be1a614ce6a1420c4582dd020b752191843c"
+  },
+  {
+    "path": "glossaire_dioula.json",
+    "size": 14142,
+    "sha256": "d0e5e5d06276b1e0aff5a81f018e03925c422b7858e57be33effaed1b71982d5"
+  },
+  {
+    "path": "index.html",
+    "size": 1340,
+    "sha256": "79f7eef615ddd78d9a99f51a5b0b5f5ce017c5c4d9bec879473f26ce388cca5f"
+  },
+  {
+    "path": "inscription.html",
+    "size": 4841,
+    "sha256": "4d30c8fc8f178cf6efc6a8568a96f7b14a8e5092dcf930dc59f26b5e7293667e"
+  },
+  {
+    "path": "lancer_apercu_mobile.py",
+    "size": 820,
+    "sha256": "060d9b45f0c8c1164691159cfa99d97942d1e00bb2827526486b73b0d0976908"
+  },
+  {
+    "path": "logo-edusira.jpeg",
+    "size": 61334,
+    "sha256": "22496c8ef83cb7ba7045e86238081b9c1d53c7cbf43f17a1f321c087209881af"
+  },
+  {
+    "path": "mes-cours-eleve.css",
+    "size": 16482,
+    "sha256": "08da92b7f87f98e24232054b08938d313135d175d47da37d45ac2e3e55763031"
+  },
+  {
+    "path": "mes-cours-eleve.html",
+    "size": 14265,
+    "sha256": "7df439c941732374e7fb4168514511d78ab8e9c8b6eb5cc64286fcb6b4dc0555"
+  },
+  {
+    "path": "mes-cours-eleve.js",
+    "size": 8455,
+    "sha256": "7974b0ab8abee2c48b94cef4458ad4f7a9b9e76b896ff559dbe69cb47f44e743"
+  },
+  {
+    "path": "mescours.css",
+    "size": 16718,
+    "sha256": "a9f18174140886a3f0118a3a30a428626ad2a048eb7f676297c37cd0b32d8e94"
+  },
+  {
+    "path": "mescours.html",
+    "size": 11015,
+    "sha256": "8982d66212e4094d18dec21ed7f84df8657d0cc0ca9a8c9a5163a3c1df79b075"
+  },
+  {
+    "path": "mescours.js",
+    "size": 10626,
+    "sha256": "1735acd1b9b072a84dc2a359451eb20549f2334c4102dbbbdb8ac69b40a8b0c4"
+  },
+  {
+    "path": "meseleves.css",
+    "size": 20690,
+    "sha256": "14881e5841b0fa1c9fe80d3dbaf9d7663988d337dfa91bb6168d670be88b81be"
+  },
+  {
+    "path": "meseleves.html",
+    "size": 5310,
+    "sha256": "aef8fa9e61b4a00a777c877b10534d8b77e03a2d3e31b1a7e1656b2f3bac4ba7"
+  },
+  {
+    "path": "meseleves.js",
+    "size": 8089,
+    "sha256": "3c91500d05d63214db40b209c010cb1fb738928eb2294d7ff19576fef36a2c9b"
+  },
+  {
+    "path": "parametres.html",
+    "size": 3367,
+    "sha256": "bfce06f1989adb97dfbe3a9b73ae7da3b4994344f21120be88867e8e9c868c46"
+  },
+  {
+    "path": "requirements.txt",
+    "size": 43,
+    "sha256": "3c816716ab8f0d196b142987c4a75e856b5da721b1b9ae8248d9f1c347d5e346"
+  },
+  {
+    "path": "schema.sql",
+    "size": 3629,
+    "sha256": "959d56cee446abcec8b1ac458b137ff26d9b7e42a00bc2a02230bf184498f88f"
+  },
+  {
+    "path": "script.js",
+    "size": 6204,
+    "sha256": "fdaf0cc62399677a37647d88fb0871e29217c74aa3a4c6be6f26d9bc478de7e4"
+  },
+  {
+    "path": "senku-mascotte.png",
+    "size": 1927614,
+    "sha256": "7585e20f29fbfd5a3cb233e637557fdc18f47453e22fc052680389d1ebf7dd52"
+  },
+  {
+    "path": "senku.css",
+    "size": 23877,
+    "sha256": "2fa5d4a045a9a40c9ed9b15846a5af7276d080d891db155970e016c63d9e0977"
+  },
+  {
+    "path": "senku.html",
+    "size": 9108,
+    "sha256": "0e524678cff24f51d86636efc049673da2c6aa33cf0e48adf815c647b833fd57"
+  },
+  {
+    "path": "senku.js",
+    "size": 31916,
+    "sha256": "92f1bfb9130fcf91363607726a79132a6f903af23a3a1839dd181001a4617217"
+  },
+  {
+    "path": "serveur.py",
+    "size": 44929,
+    "sha256": "8f9fb89fb62c85350a2c23268fcbf24f9a90fdae501a843616c9b1b0d1682bf0"
+  },
+  {
+    "path": "style.css",
+    "size": 11092,
+    "sha256": "fd9ba2d3cc73f89127c451cf192139b8183cffd58eefa908d83556398946f197"
+  }
+]

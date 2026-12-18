@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDUSIRA | Administration</title><link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="edusira-motion.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <a class="admin-back" href="/">← Retour à l'accueil</a>
+    <section class="admin-card">
+      <div class="admin-brand"><span class="admin-mark">E</span><div><p>EDUSIRA</p><h1>Espace administrateur</h1></div></div>
+      <p class="admin-intro">Accès réservé à l'administration de la plateforme.</p>
+      <form id="adminLoginForm" class="admin-login-form">
+        <label for="adminCode">Code administrateur</label>
+        <div class="admin-code-row"><input id="adminCode" type="password" autocomplete="current-password" required placeholder="Saisis ton code administrateur"><button type="submit">Entrer</button></div>
+        <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
+      </form>
+      <section id="adminPanel" class="admin-panel" hidden>
+        <div class="admin-panel-heading"><div><span class="admin-kicker">CONSOLE DE NAVIGATION</span><h2>Accès rapide aux pages</h2></div><button id="adminLogout" class="admin-logout" type="button">Quitter l'administration</button></div>
+        <p class="admin-help">Saisis un code de page puis valide. Les codes ci-dessous sont des raccourcis de navigation ; ils ne remplacent pas la connexion de l'enseignant.</p>
+        <form id="pageCodeForm" class="admin-code-form"><label for="pageCode">Code de la page</label><div class="admin-code-row"><input id="pageCode" type="text" autocomplete="off" placeholder="Ex. I12P ou I12E" required><button type="submit">Ouvrir la page</button></div><p id="pageCodeMessage" class="admin-message" role="status" aria-live="polite"></p></form>
+        <div class="admin-code-grid">
+          <button type="button" data-page-code="I12P"><strong>I12P</strong><span>Inscription professeur</span></button>
+          <button type="button" data-page-code="I12E"><strong>I12E</strong><span>Inscription élève</span></button>
+          <button type="button" data-page-code="I12C"><strong>I12C</strong><span>Connexion</span></button>
+          <button type="button" data-page-code="I12D"><strong>I12D</strong><span>Dashboard enseignant</span></button>
+          <button type="button" data-page-code="I12M"><strong>I12M</strong><span>Mes cours</span></button>
+          <button type="button" data-page-code="I12L"><strong>I12L</strong><span>Mes élèves</span></button>
+          <button type="button" data-page-code="I12S"><strong>I12S</strong><span>Assistant SENKU</span></button>
+          <button type="button" data-page-code="I12R"><strong>I12R</strong><span>Paramètres</span></button>
+          <button type="button" data-page-code="I12A"><strong>I12A</strong><span>Accueil</span></button>
+        </div>
+        <p class="admin-note">Les pages réservées aux enseignants demanderont aussi une connexion avec un compte enseignant. Le tableau de bord élève sera ajouté lorsque sa page aura été fournie.</p>
+      </section>
+    </section>
+    <footer>EDUSIRA · Console locale d'administration</footer>
+  </main>
+  <script src="admin.js"></script>
+    <script src="edusira-motion.js" defer></script>
+</body>
+</html>

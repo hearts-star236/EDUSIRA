@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+secret.key
+.admin-access-code
+edusira.db
+edusira.db-wal
+edusira.db-shm
+nawoki.db
+vosk-model-*/
+modele-vocal-fr/
+# Autres bases de données
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Fichiers de configuration confidentiels
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+credentials.json
+
+# Fichiers temporaires
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

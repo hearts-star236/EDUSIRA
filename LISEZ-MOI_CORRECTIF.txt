@@ -1,0 +1,15 @@
+CORRECTIF EDUSIRA — INSCRIPTION
+
+Ce correctif remplace uniquement base_donnees.py.
+Il conserve les fonctions du glossaire Dioula.
+Il ne contient PAS edusira.db et ne modifie/supprime aucune donnée.
+
+INSTALLATION
+1. Arrête EDUSIRA dans la fenêtre PowerShell qui exécute le serveur (Ctrl+C).
+2. Dans ton dossier EDUSIRA, fais une copie de sécurité de base_donnees.py.
+3. Copie le base_donnees.py de cette archive dans le dossier EDUSIRA et accepte le remplacement.
+4. Relance le serveur avec la commande habituelle (py lancer_apercu_mobile.py pour l'aperçu téléphone, ou py serveur.py pour le lancement local habituel).
+5. Réessaie l'inscription avec une adresse jamais utilisée.
+
+Le message « adresse déjà utilisée » est désormais réservé au cas où users.email
+est réellement déjà présent. Les autres erreurs d'unicité ne sont plus confondues avec un doublon d'e-mail.

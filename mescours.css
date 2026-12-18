@@ -1,0 +1,828 @@
+/* =====================================
+   1. REGLAGES GENERAUX
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F4F7FF;
+    color: #14254A;
+    min-height: 100vh;
+}
+
+/* Les champs et boutons n'héritent pas de la police par défaut */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(58, 134, 255, 0.5);
+    outline-offset: 2px;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* =====================================
+   2. BARRE LATERALE
+===================================== */
+
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    overflow-y: auto;
+    background: #14254A;
+    color: #FFFFFF;
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    margin-bottom: 40px;
+}
+
+.logo h2 {
+    font-size: 27px;
+    color: #3A86FF;
+    letter-spacing: 2px;
+}
+
+.logo p {
+    font-size: 13px;
+    color: #FFFFFF;
+    margin-top: 5px;
+}
+
+.sidebar-menu,
+.sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-menu a,
+.sidebar-bottom a {
+    text-decoration: none;
+    color: #FFFFFF;
+    padding: 13px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.sidebar-menu a:hover,
+.sidebar-bottom a:hover {
+    background: #2457E6;
+}
+
+.sidebar-menu a.active {
+    background: #3A86FF;
+    font-weight: bold;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+
+/* =====================================
+   3. MENU MOBILE
+===================================== */
+
+.menu-toggle {
+    display: none;
+    border: none;
+    background: #2457E6;
+    color: #FFFFFF;
+    padding: 9px 13px;
+    font-size: 23px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+
+/* =====================================
+   4. EN-TETE
+===================================== */
+
+.topbar {
+    background: #FFFFFF;
+    min-height: 100px;
+    padding: 22px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 2px 10px rgba(20, 37, 74, 0.05);
+}
+
+.topbar h1 {
+    font-size: 25px;
+    color: #14254A;
+    margin-bottom: 7px;
+}
+
+.topbar p {
+    font-size: 14px;
+    color: #718096;
+}
+
+.teacher-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 14px;
+    color: #14254A;
+    font-weight: 600;
+}
+
+.profile-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background: #3A86FF;
+    color: #FFFFFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+
+/* =====================================
+   5. CONTENU PRINCIPAL
+===================================== */
+
+.dashboard-content {
+    padding: 30px 35px;
+}
+
+.welcome-section {
+    margin-bottom: 25px;
+}
+
+.welcome-section h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+    color: #14254A;
+}
+
+.welcome-section p {
+    color: #718096;
+    font-size: 14px;
+}
+
+
+/* =====================================
+   6. STATISTIQUES
+===================================== */
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: #FFFFFF;
+    padding: 23px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20, 37, 74, 0.05);
+    border: 1px solid #E8EEFA;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 18px rgba(20, 37, 74, 0.09);
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #718096;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.stat-card p {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2457E6;
+    margin-bottom: 8px;
+}
+
+.stat-card span {
+    font-size: 12px;
+    color: #94A3B8;
+}
+
+
+/* =====================================
+   7. EN-TETE BIBLIOTHEQUE
+===================================== */
+
+.courses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.courses-header h2 {
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.courses-header p {
+    font-size: 13px;
+    color: #718096;
+}
+
+#addCourseBtn {
+    background: #3A86FF;
+    color: #FFFFFF;
+    border: none;
+    padding: 13px 19px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+#addCourseBtn:hover {
+    background: #2457E6;
+    transform: translateY(-2px);
+}
+
+
+/* =====================================
+   8. RECHERCHE ET FILTRES
+===================================== */
+
+.courses-toolbar {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.courses-toolbar input,
+.courses-toolbar select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #DCE4F2;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #14254A;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.3s ease, box-shadow 0.3s ease;
+}
+
+.courses-toolbar input:focus,
+.courses-toolbar select:focus {
+    border-color: #3A86FF;
+    box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.12);
+}
+
+
+/* =====================================
+   9. GRILLE DES COURS
+===================================== */
+
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.course-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #E8EEFA;
+    box-shadow: 0 3px 12px rgba(20, 37, 74, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(20, 37, 74, 0.09);
+}
+
+.course-banner {
+    height: 115px;
+    background: linear-gradient(135deg, #2457E6, #3A86FF);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 42px;
+}
+
+.course-info {
+    padding: 20px;
+    overflow-wrap: anywhere; /* évite qu'un long titre ou nom de PDF déborde */
+}
+
+.course-info h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+    color: #14254A;
+}
+
+.course-info p {
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 9px;
+    line-height: 1.5;
+}
+
+.course-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.course-level {
+    background: #EAF1FF;
+    color: #2457E6;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.course-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.course-status.published {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.course-status.draft {
+    background: #FEF3C7;
+    color: #B45309;
+}
+
+.course-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.course-actions button {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.edit-course {
+    background: #EAF1FF;
+    color: #2457E6;
+}
+
+.edit-course:hover {
+    background: #D7E5FF;
+}
+
+.delete-course {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+.delete-course:hover {
+    background: #FECACA;
+}
+
+
+/* =====================================
+   10. MESSAGE AUCUN COURS
+===================================== */
+
+.empty-courses {
+    background: #FFFFFF;
+    padding: 55px 20px;
+    text-align: center;
+    border-radius: 12px;
+    border: 1px dashed #CBD5E1;
+    margin-top: 10px;
+}
+
+.empty-courses div {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.empty-courses h3 {
+    font-size: 18px;
+    color: #14254A;
+    margin-bottom: 10px;
+}
+
+.empty-courses p {
+    font-size: 14px;
+    color: #718096;
+}
+
+
+/* =====================================
+   11. PANNEAU LATERAL AJOUT DE COURS
+   (placé avant les media queries pour qu'elles puissent le surcharger)
+===================================== */
+
+.panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 37, 74, 0.45);
+    z-index: 1100;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.panel-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.course-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 450px;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: #FFFFFF;
+    z-index: 1101;
+    padding: 30px;
+    overflow-y: auto;
+    box-shadow: -5px 0 25px rgba(20, 37, 74, 0.12);
+    transform: translateX(100%);
+    visibility: hidden; /* le panneau fermé n'est plus accessible au clavier */
+    transition: transform 0.35s ease, visibility 0.35s ease;
+}
+
+.course-panel.active {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.panel-header h2 {
+    color: #14254A;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.panel-header p {
+    color: #718096;
+    font-size: 13px;
+}
+
+#closePanelBtn {
+    border: none;
+    background: #F1F5F9;
+    color: #14254A;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+#closePanelBtn:hover {
+    background: #E2E8F0;
+}
+
+#courseForm {
+    display: flex;
+    flex-direction: column;
+}
+
+#courseForm label {
+    color: #14254A;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    margin-top: 17px;
+}
+
+#courseForm input,
+#courseForm select,
+#courseForm textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DCE4F2;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #14254A;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+#courseForm input:focus,
+#courseForm select:focus,
+#courseForm textarea:focus {
+    border-color: #3A86FF;
+    box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.12);
+}
+
+#courseForm textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.panel-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.panel-actions button {
+    flex: 1;
+    padding: 13px 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#cancelCourseBtn {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+#cancelCourseBtn:hover {
+    background: #E2E8F0;
+}
+
+#courseForm button[type="submit"] {
+    background: #3A86FF;
+    color: #FFFFFF;
+}
+
+#courseForm button[type="submit"]:hover {
+    background: #2457E6;
+}
+
+
+/* =====================================
+   12. IMPORTATION DU PDF
+   Le préfixe #courseForm est nécessaire : sans lui, la règle
+   "#courseForm input" (plus spécifique) écrasait ce style.
+===================================== */
+
+.pdf-upload-container {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+#courseForm .pdf-upload-container input[type="file"] {
+    padding: 15px;
+    border: 2px dashed #3A86FF;
+    border-radius: 12px;
+    background: #F4F7FF;
+    cursor: pointer;
+}
+
+#courseForm .pdf-upload-container input[type="file"]:hover {
+    background: #EAF1FF;
+    border-color: #2457E6;
+}
+
+#pdfFileName {
+    font-size: 13px;
+    color: #7585A3;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   13. RESPONSIVE TABLETTES
+===================================== */
+
+@media screen and (max-width: 1100px) {
+
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .courses-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* =====================================
+   14. RESPONSIVE MOBILES
+===================================== */
+
+@media screen and (max-width: 768px) {
+
+    .dashboard-container {
+        display: block;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.3s ease, visibility 0.3s ease;
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+        visibility: visible;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .menu-toggle {
+        display: block;
+        margin: 15px 20px 0;
+    }
+
+    .topbar {
+        padding: 20px;
+        flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .dashboard-content {
+        padding: 22px 18px;
+    }
+
+    .courses-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .courses-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #addCourseBtn {
+        width: 100%;
+    }
+
+}
+
+
+/* =====================================
+   15. PETITS ECRANS
+===================================== */
+
+@media screen and (max-width: 480px) {
+
+    .stats-container,
+    .courses-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .teacher-profile {
+        font-size: 12px;
+    }
+
+    .stat-card {
+        padding: 20px;
+    }
+
+    .welcome-section h2 {
+        font-size: 19px;
+    }
+
+    .course-panel {
+        width: 100%;
+        padding: 22px 18px;
+    }
+
+    .panel-header h2 {
+        font-size: 20px;
+    }
+
+    .panel-actions {
+        flex-direction: column;
+    }
+
+}
+
+
+/* =====================================
+   16. ACCESSIBILITE
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+    }
+
+}
+
+/* ==========================================================
+   EDUSIRA — ANIMATIONS DE LA PAGE MES COURS
+========================================================== */
+@keyframes edusira-course-enter {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.dashboard-container > .sidebar { animation: edusira-slide-in-left .55s ease both; }
+.dashboard-container > .main-content > .topbar { animation: edusira-fade-down .5s ease both; }
+.dashboard-content > .welcome-section,
+.courses-header,
+.courses-toolbar { animation: edusira-course-enter .5s ease both; }
+.courses-grid > .course-card { animation: edusira-course-enter .5s ease both; }
+.courses-grid > .course-card:nth-child(1) { animation-delay: .06s; }
+.courses-grid > .course-card:nth-child(2) { animation-delay: .12s; }
+.courses-grid > .course-card:nth-child(3) { animation-delay: .18s; }
+.courses-grid > .course-card:nth-child(4) { animation-delay: .24s; }
+.course-card { transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
+.course-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(20,37,74,.11); }
+.course-banner { transition: filter .25s ease, transform .25s ease; }
+.course-card:hover .course-banner { filter: saturate(1.12); }
+#addCourseBtn,
+.course-actions button,
+.panel-actions button,
+#closePanelBtn { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+#addCourseBtn:hover,
+.course-actions button:hover,
+.panel-actions button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(36,87,230,.13); }
+.panel-overlay { opacity: 0; transition: opacity .25s ease; }
+.panel-overlay.active { opacity: 1; }
+.course-panel { transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .25s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+
+/* Navigation, retour et liens d'administration EDUSIRA */
+.edusira-back-link{display:inline-flex;align-items:center;gap:6px;margin:8px 12px 8px 0;color:#2457e6;text-decoration:none;font-weight:700;font-size:14px;transition:transform .2s,color .2s}
+.edusira-back-link:hover{color:#173fae;transform:translateX(-2px)}
+.page-return{margin-top:16px;text-align:center;font-size:14px}.page-return a,.edusira-admin-footer{color:#2457e6;text-decoration:none;font-weight:700}.page-return a:hover,.edusira-admin-footer:hover{text-decoration:underline}
+.edusira-admin-footer{display:inline-block;margin-left:12px;font-size:12px}
+.forgot-password{border:0;background:transparent;color:#2457e6;text-align:left;text-decoration:underline;font:inherit;cursor:pointer;padding:0;margin:8px 0}
+.sidebar-link-disabled{display:flex;align-items:center;gap:12px;padding:13px 15px;color:rgba(255,255,255,.48);font-size:14px;cursor:not-allowed}
+.senku-back-dashboard{margin-top:6px}

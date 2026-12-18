@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDUSIRA | Paramètres</title>
+  <link rel="stylesheet" href="dashboard-enseignant.css">
+  <style>
+    .settings-wrap{max-width:900px;margin:30px auto;padding:24px;background:#fff;border-radius:18px;box-shadow:0 10px 32px rgba(20,37,74,.08)}
+    .settings-wrap h2{color:#14254A;margin-bottom:8px}.settings-card{padding:18px;margin-top:18px;border:1px solid #e4eaf5;border-radius:14px;background:#f8faff}
+    .settings-row{display:flex;gap:12px;justify-content:space-between;padding:11px 0;border-bottom:1px solid #e6edf7}.settings-row:last-child{border-bottom:0}
+    .settings-label{color:#64748b}.settings-value{font-weight:700;color:#14254A;text-align:right;overflow-wrap:anywhere}
+    .settings-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.settings-actions a{display:inline-flex;padding:11px 16px;border-radius:10px;text-decoration:none;background:#2457e6;color:white;font-weight:700}.settings-actions a.secondary{background:#eaf0ff;color:#2457e6}
+    .edusira-back-link{display:inline-block;margin:20px 24px 0;color:#2457e6;font-weight:700;text-decoration:none}
+  </style>
+    <link rel="stylesheet" href="edusira-motion.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <aside class="sidebar"><div class="logo"><h2>EDUSIRA</h2><p>Espace enseignant</p></div>
+      <nav class="sidebar-menu"><a href="/dashboard-enseignant.html">Dashboard</a><a href="/meseleves.html">Mes élèves</a><a href="/mescours.html">Mes cours</a><a href="/senku.html">SENKU</a></nav>
+      <div class="sidebar-bottom"><a href="/parametres.html" class="active">Paramètres</a><a href="/deconnexion">Déconnexion</a><a href="/administrateur.html">Administration</a></div>
+    </aside>
+    <main class="main-content">
+      <a class="edusira-back-link" href="/dashboard-enseignant.html">← Retour au tableau de bord</a>
+      <section class="settings-wrap">
+        <h2>Paramètres du compte</h2><p>Consulte les informations de ton compte EDUSIRA.</p>
+        <div class="settings-card" id="profileInfo" aria-live="polite">Chargement des informations…</div>
+        <div class="settings-actions"><a href="/dashboard-enseignant.html">Retour au tableau de bord</a><a class="secondary" href="/deconnexion">Se déconnecter</a></div>
+      </section>
+    </main>
+  </div>
+  <script>
+  (async function(){
+    const zone=document.getElementById('profileInfo');
+    try{
+      const r=await fetch('/api/moi',{credentials:'same-origin'});
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.erreur||'Impossible de charger le compte.');
+      const champs=[['Nom',d.nom],['E-mail',d.email],['Rôle',d.role==='enseignant'?'Enseignant':d.role],['Niveaux enseignés',(d.niveaux||[]).join(', ')||'Non renseignés']];
+      zone.replaceChildren();
+      champs.forEach(([label,value])=>{const ligne=document.createElement('div');ligne.className='settings-row';const a=document.createElement('span');a.className='settings-label';a.textContent=label;const b=document.createElement('strong');b.className='settings-value';b.textContent=value||'—';ligne.append(a,b);zone.append(ligne);});
+    }catch(e){zone.textContent=e.message;}
+  })();
+  </script>
+    <script src="edusira-motion.js" defer></script>
+</body>
+</html>

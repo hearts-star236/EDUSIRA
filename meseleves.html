@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EDUSIRA | Mes élèves</title>
+
+    <link rel="stylesheet" href="meseleves.css">
+    <link rel="stylesheet" href="edusira-motion.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- BARRE LATÉRALE -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <h2>EDUSIRA</h2>
+                <p>Espace enseignant</p>
+            </div>
+
+            <nav class="sidebar-menu" aria-label="Navigation principale">
+
+                <a href="dashboard-enseignant.html">
+                    Dashboard
+                </a>
+
+                <a href="meseleves.html" class="active">
+                    Mes élèves
+                </a>
+
+                <a href="mescours.html">
+                    Mes cours
+                </a>
+
+                <a href="senku.html">SENKU – Assistant pédagogique</a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="/parametres.html">Paramètres</a>
+                <a href="/deconnexion">Déconnexion</a>
+                <a href="/administrateur.html">Administration</a>
+            </div>
+
+        </aside>
+
+
+        <!-- CONTENU PRINCIPAL -->
+
+        <main class="main-content">
+
+            <!-- MENU MOBILE -->
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Ouvrir le menu"
+                aria-expanded="false"
+                aria-controls="sidebar">
+
+                ☰
+
+            </button>
+
+
+            <!-- EN-TÊTE -->
+
+            <header class="topbar">
+
+                <a class="edusira-back-link" href="/dashboard-enseignant.html">← Tableau de bord</a>
+                <div>
+                    <h1>Mes élèves 👨‍🎓</h1>
+                    <p>Gérez et suivez vos élèves au quotidien.</p>
+                </div>
+
+                <div class="teacher-profile">
+                    <span>Notifications</span>
+                    <div class="profile-avatar">EN</div>
+                </div>
+
+            </header>
+
+
+            <!-- CONTENU DES ÉLÈVES -->
+
+            <section class="dashboard-content">
+
+                <div class="welcome-section">
+
+                    <h2>Liste de mes élèves</h2>
+
+                    <p>
+                        Retrouvez les élèves qui vous sont affectés
+                        et consultez leurs performances.
+                    </p>
+
+                </div>
+
+
+                <!-- STATISTIQUES -->
+
+ <div class="stats-container">
+
+    <div class="stat-card">
+        <h3>Total des élèves</h3>
+        <p id="totalStudents">0</p>
+        <span>Élèves affectés</span>
+    </div>
+
+    <div class="stat-card">
+        <h3>À accompagner</h3>
+        <p id="studentsToSupport">0</p>
+        <span>Élèves à suivre</span>
+    </div>
+
+    <div class="stat-card">
+        <h3>Progression moyenne</h3>
+        <p id="averageProgress">0%</p>
+        <span>Maîtrise moyenne</span>
+    </div>
+
+    <div class="stat-card">
+        <h3>Places disponibles</h3>
+        <p id="availablePlaces">50</p>
+        <span>Sur 50 élèves</span>
+    </div>
+
+ </div>
+
+                <!-- RECHERCHE ET FILTRES -->
+
+                <div class="students-toolbar">
+
+                    <input
+                        type="search"
+                        id="studentSearch"
+                        placeholder="Rechercher un élève..."
+                        aria-label="Rechercher un élève"
+                    >
+
+                    <select id="gradeFilter" aria-label="Filtrer par niveau">
+
+                        <option value="all">Tous les niveaux</option>
+                        <option value="CP1">CP1</option>
+                        <option value="CP2">CP2</option>
+                        <option value="CE1">CE1</option>
+                        <option value="CE2">CE2</option>
+                        <option value="CM1">CM1</option>
+                        <option value="CM2">CM2</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- TABLEAU DES ÉLÈVES -->
+
+                <div class="students-table-wrapper">
+
+                    <table class="students-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Élève</th>
+                                <th>Niveau</th>
+                                <th>Progression</th>
+                                <th>Suivi pédagogique</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="studentsTableBody">
+                            <tr><td colspan="5" class="students-empty">Chargement des élèves inscrits...</td></tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <p class="students-data-note" id="studentsDataNote">Les élèves affichés sont ceux rattachés à ton compte.</p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="meseleves.js"></script>
+
+    <script src="edusira-motion.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,546 @@
+/* 1. INITIALISATION */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    padding: 20px 0;
+    background: #F4F7FF;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #14254A;
+}
+
+/* 2. CONTENEUR PRINCIPAL */
+
+.welcome-container {
+    width: 90%;
+    max-width: 450px;
+    min-height: 550px;
+    padding: 45px 30px;
+    margin: auto;
+
+    background: #F4F7FF;
+    border-radius: 30px;
+
+    box-shadow:
+        12px 12px 30px #D5DFF2,
+        -12px -12px 30px #FFFFFF;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 3. LOGO */
+
+.logo img {
+    width: 100px;
+    height: auto;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.logo-icon {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #F4F7FF;
+    color: #2457E6;
+
+    font-size: 55px;
+    font-weight: bold;
+
+    border-radius: 28px;
+
+    box-shadow:
+        8px 8px 20px #D5DFF2,
+        -8px -8px 20px #FFFFFF;
+}
+
+.logo h1 {
+    font-size: 32px;
+    letter-spacing: 5px;
+    color: #14254A;
+    margin-bottom: 10px;
+}
+
+.logo p {
+    color: #7585A3;
+    font-size: 13px;
+}
+
+/* 4. BOUTONS */
+
+.welcome-buttons {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.btn {
+    width: 100%;
+    padding: 17px;
+    border-radius: 12px;
+
+    text-align: center;
+    text-decoration: none;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    transition: 0.3s;
+}
+
+/* Bouton connexion */
+
+.btn-login {
+    background: #2457E6;
+    color: white;
+
+    box-shadow: 0 7px 18px rgba(36, 87, 230, 0.25);
+}
+
+.btn-login:hover {
+    background: #1946C5;
+    transform: translateY(-3px);
+}
+
+/* Bouton inscription */
+
+.btn-register {
+    background: #F4F7FF;
+    color: #2457E6;
+
+    border: 1px solid #2457E6;
+}
+
+.btn-register:hover {
+    background: #E8EEFF;
+    transform: translateY(-3px);
+}
+
+/* 5. PETITES DÉCORATIONS */
+
+.color-dots {
+    display: flex;
+    gap: 12px;
+    margin-top: 45px;
+}
+
+.color-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.blue {
+    background: #2457E6;
+}
+
+.red {
+    background: #F04438;
+}
+
+.orange {
+    background: #FF9635;
+}
+
+/* 6. PIED DE PAGE */
+
+footer {
+    margin-top: 45px;
+    color: #8995AE;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* 7. RESPONSIVE */
+
+@media (max-width: 480px) {
+
+    .welcome-container {
+        width: 90%;
+        min-height: 520px;
+        padding: 30px 22px;
+    }
+
+    .logo h1 {
+        font-size: 28px;
+    }
+
+    .logo-icon {
+        width: 95px;
+        height: 95px;
+    }
+}
+
+/* 8. PAGE DE CONNEXION */
+
+.login-container {
+    width: 90%;
+    max-width: 450px;
+    padding: 40px 30px;
+    margin: auto;
+
+    background: #F4F7FF;
+    border-radius: 30px;
+
+    box-shadow:
+        12px 12px 30px #D5DFF2,
+        -12px -12px 30px #FFFFFF;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* LOGO PAGE CONNEXION */
+
+.login-container .logo {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.login-container .logo img {
+    width: 100px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 15px;
+    clip-path: inset(3% round 20%);
+}
+
+.login-container .logo p {
+    color: #7585A3;
+    font-size: 13px;
+}
+
+/* Formulaire */
+
+.login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #D5DFF2;
+    border-radius: 10px;
+    background: #FFFFFF;
+    font-size: 15px;
+    outline: none;
+}
+
+.login-form input:focus {
+    border-color: #2457E6;
+    box-shadow: 0 0 0 3px rgba(36, 87, 230, 0.1);
+}
+
+/* Mot de passe oublié */
+
+.forgot-password {
+    text-align: right;
+    color: #2457E6;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+/* Bouton connexion */
+
+.login-form .btn-login {
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* Inscription */
+
+.register-link {
+    margin-top: 25px;
+    font-size: 14px;
+    text-align: center;
+    color: #7585A3;
+}
+
+.register-link a {
+    color: #2457E6;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Adaptation mobile */
+
+@media (max-width: 480px) {
+    .login-container {
+        padding: 30px 22px;
+    }
+}
+
+/* 9. PAGE D'INSCRIPTION */
+
+.inscription-container {
+    width: 90%;
+    max-width: 450px;
+    padding: 35px 30px;
+    margin: auto;
+
+    background: #F4F7FF;
+    border-radius: 30px;
+
+    box-shadow:
+        12px 12px 30px #D5DFF2,
+        -12px -12px 30px #FFFFFF;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* TITRES */
+
+.inscription-container h1 {
+    font-size: 32px;
+    letter-spacing: 5px;
+    color: #14254A;
+    margin-bottom: 15px;
+}
+
+.inscription-container h2 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.inscription-container p {
+    color: #7585A3;
+    font-size: 13px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* FORMULAIRE */
+
+.inscription-container form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.inscription-container label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #14254A;
+}
+
+.inscription-container input,
+.inscription-container select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #D5DFF2;
+    border-radius: 10px;
+    background: white;
+    font-size: 14px;
+    outline: none;
+}
+
+.inscription-container input:focus,
+.inscription-container select:focus {
+    border-color: #2457E6;
+    box-shadow: 0 0 0 3px rgba(36, 87, 230, 0.1);
+}
+
+/* BOUTON */
+
+.inscription-container button {
+    margin-top: 15px;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+
+    background: #2457E6;
+    color: white;
+
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.inscription-container button:hover {
+    background: #1946C5;
+    transform: translateY(-2px);
+}
+
+/* LIEN CONNEXION */
+
+.inscription-container a {
+    color: #2457E6;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+    .inscription-container {
+        padding: 25px 20px;
+    }
+}
+
+/* CHAMP MOT DE PASSE */
+
+.password-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-container input {
+    width: 100%;
+    padding-right: 45px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+/* ALIGNEMENT DES NIVEAUX ENSEIGNANT */
+
+#blocNiveauEnseignant {
+    width: 100%;
+}
+
+.niveau-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.inscription-container .niveau-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #2457E6;
+    cursor: pointer;
+}
+
+.niveau-option label {
+    margin: 0;
+    cursor: pointer;
+}
+
+/* ==========================================================
+   EDUSIRA — ANIMATIONS D'INTERFACE
+   Accueil, connexion et inscription. Logos inchangés.
+========================================================== */
+@keyframes edusira-page-enter {
+    from { opacity: 0; transform: translateY(18px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes edusira-soft-glow {
+    0%, 100% { box-shadow: 12px 12px 30px #d5dff2, -12px -12px 30px #fff; }
+    50% { box-shadow: 14px 18px 36px rgba(36,87,230,.12), -10px -10px 28px #fff; }
+}
+@keyframes edusira-dot-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+.welcome-container,
+.login-container,
+.inscription-container {
+    animation: edusira-page-enter .65s cubic-bezier(.2,.7,.2,1) both,
+               edusira-soft-glow 7s ease-in-out 1s infinite;
+    border: 1px solid rgba(58, 134, 255, .08);
+}
+
+.welcome-container .logo h1,
+.inscription-container h1 {
+    animation: edusira-page-enter .7s .08s both;
+}
+
+.welcome-buttons .btn:nth-child(1) { animation: edusira-page-enter .55s .18s both; }
+.welcome-buttons .btn:nth-child(2) { animation: edusira-page-enter .55s .28s both; }
+
+.login-form > * { animation: edusira-page-enter .45s both; }
+.login-form > *:nth-child(1) { animation-delay: .12s; }
+.login-form > *:nth-child(2) { animation-delay: .19s; }
+.login-form > *:nth-child(3) { animation-delay: .26s; }
+.login-form > *:nth-child(4) { animation-delay: .33s; }
+
+.inscription-container form > * { animation: edusira-page-enter .4s both; }
+.inscription-container form > *:nth-child(1) { animation-delay: .08s; }
+.inscription-container form > *:nth-child(2) { animation-delay: .12s; }
+.inscription-container form > *:nth-child(3) { animation-delay: .16s; }
+.inscription-container form > *:nth-child(4) { animation-delay: .20s; }
+.inscription-container form > *:nth-child(5) { animation-delay: .24s; }
+
+.btn,
+.login-form input,
+.inscription-container input,
+.inscription-container select,
+.toggle-password,
+.register-link a {
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background-color .22s ease;
+}
+.btn:hover,
+.inscription-container button:hover { box-shadow: 0 12px 24px rgba(36,87,230,.2); }
+.btn:active,
+.inscription-container button:active { transform: translateY(0) scale(.985); }
+.login-form input:focus,
+.inscription-container input:focus,
+.inscription-container select:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 4px rgba(36,87,230,.12);
+}
+.color-dots span { animation: edusira-dot-float 2.8s ease-in-out infinite; }
+.color-dots span:nth-child(2) { animation-delay: .25s; }
+.color-dots span:nth-child(3) { animation-delay: .5s; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+
+/* Navigation, retour et liens d'administration EDUSIRA */
+.edusira-back-link{display:inline-flex;align-items:center;gap:6px;margin:8px 12px 8px 0;color:#2457e6;text-decoration:none;font-weight:700;font-size:14px;transition:transform .2s,color .2s}
+.edusira-back-link:hover{color:#173fae;transform:translateX(-2px)}
+.page-return{margin-top:16px;text-align:center;font-size:14px}.page-return a,.edusira-admin-footer{color:#2457e6;text-decoration:none;font-weight:700}.page-return a:hover,.edusira-admin-footer:hover{text-decoration:underline}
+.edusira-admin-footer{display:inline-block;margin-left:12px;font-size:12px}
+.forgot-password{border:0;background:transparent;color:#2457e6;text-align:left;text-decoration:underline;font:inherit;cursor:pointer;padding:0;margin:8px 0}
+.sidebar-link-disabled{display:flex;align-items:center;gap:12px;padding:13px 15px;color:rgba(255,255,255,.48);font-size:14px;cursor:not-allowed}
+.senku-back-dashboard{margin-top:6px}

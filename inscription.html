@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EDUSIRA | Inscription</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="edusira-motion.css">
+</head>
+
+<body>
+
+    <div class="inscription-container">
+
+        <h1>EDUSIRA</h1>
+        <h2>Créer un compte</h2>
+
+        <p>Rejoignez notre communauté éducative.</p>
+
+        <form id="inscriptionForm" novalidate>
+
+            <label for="nom">Pseudo / nom et prénom</label>
+            <input type="text" id="nom" name="pseudo" autocomplete="username" placeholder="Entrez votre pseudo ou votre nom" required>
+
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" placeholder="Entrez votre e-mail" required>
+
+            <label for="password">Mot de passe</label>
+
+         <div class="password-container">
+          <input type="password" id="password" placeholder="Créez un mot de passe" required>
+            <span class="toggle-password" onclick="voirMotDePasse('password', this)">👁️</span>
+         </div>
+
+
+         <label for="confirm-password">Confirmer le mot de passe</label>
+
+          <div class="password-container">
+            <input type="password" id="confirm-password" placeholder="Confirmez votre mot de passe" required>
+            <span class="toggle-password" onclick="voirMotDePasse('confirm-password', this)">👁️</span>
+         </div>
+            <label for="profil">Type de compte</label>
+            <select id="profil" required>
+                <option value="">Choisissez votre profil</option>
+                <option value="eleve">Élève</option>
+                <option value="enseignant">Enseignant</option>
+            </select>
+             <!-- NIVEAU ÉLÈVE -->
+                <div id="blocNiveauEleve" hidden>
+
+                   <label for="niveauEleve">Niveau d'étude</label>
+
+                  <select id="niveauEleve">
+                    <option value="">Choisissez votre niveau</option>
+                    <option value="CP1">CP1</option>
+                    <option value="CP2">CP2</option>
+                    <option value="CE1">CE1</option>
+                    <option value="CE2">CE2</option>
+                    <option value="CM1">CM1</option>
+                    <option value="CM2">CM2</option>
+                  </select>
+                  <label for="codeEnseignant">Code de rattachement du professeur</label>
+                  <input type="text" id="codeEnseignant" name="codeEnseignant"
+                         placeholder="Ex. CL-AB12CDE" autocomplete="off"
+                         autocapitalize="characters" spellcheck="false">
+                  <small class="aide-rattachement">Saisis le code communiqué par ton professeur pour apparaître dans son tableau de bord. Tu peux aussi le saisir plus tard depuis ton espace élève.</small>
+                  <div class="form-group">
+    <label for="langue">Langue parlée à la maison</label>
+
+    <select id="langue" name="langue" required>
+        <option value="">Choisir une langue</option>
+        <option value="Français">Français</option>
+        <option value="Dioula">Dioula</option>
+        <option value="Baoulé">Baoulé</option>
+        <option value="Ebrié">Ebrié</option>
+       
+    </select>
+ </div>
+
+                </div>
+
+      <!-- NIVEAUX ENSEIGNANT -->
+ <div id="blocNiveauEnseignant" hidden>
+
+    <p>Niveaux enseignés :</p>
+
+    <div class="niveau-option">
+        <input type="checkbox" name="niveauxEnseignant" value="CP1" id="cp1">
+        <label for="cp1">CP1</label>
+    </div>
+
+    <div class="niveau-option">
+        <input type="checkbox" name="niveauxEnseignant" value="CP2" id="cp2">
+        <label for="cp2">CP2</label>
+    </div>
+
+    <div class="niveau-option">
+        <input type="checkbox" name="niveauxEnseignant" value="CE1" id="ce1">
+        <label for="ce1">CE1</label>
+    </div>
+
+    <div class="niveau-option">
+        <input type="checkbox" name="niveauxEnseignant" value="CE2" id="ce2">
+        <label for="ce2">CE2</label>
+    </div>
+
+    <div class="niveau-option">
+        <input type="checkbox" name="niveauxEnseignant" value="CM1" id="cm1">
+        <label for="cm1">CM1</label>
+    </div>
+
+    <div class="niveau-option">
+        <input type="checkbox" name="niveauxEnseignant" value="CM2" id="cm2">
+        <label for="cm2">CM2</label>
+    </div>
+
+ </div>
+    
+            <button type="submit">S'inscrire</button>
+
+        </form>
+
+        <p>Déjà un compte ?
+            <a href="connexion.html">Se connecter</a>
+        </p>
+        <p class="page-return"><a href="/">← Retour à l'accueil</a></p>
+
+    </div>
+  <script src="script.js"></script>
+    <script src="edusira-motion.js" defer></script>
+</body>
+</html>

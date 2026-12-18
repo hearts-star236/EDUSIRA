@@ -1,0 +1,37 @@
+EDUSIRA — CORRECTIF INSCRIPTION / CONNEXION / RATTACHEMENT DES ÉLÈVES
+
+CONTENU DU CORRECTIF
+- Autorise la connexion des comptes enseignants et élèves.
+- Envoie chaque profil vers son propre espace.
+- Génère un code de classe CL-XXXXXXX propre à chaque enseignant.
+- Permet à un élève de saisir ce code pendant l'inscription.
+- Permet aussi à un ancien compte élève de saisir le code depuis son espace provisoire.
+- Affiche dans le tableau de bord professeur uniquement les élèves rattachés à ce professeur.
+- Retire les trois profils fictifs de démonstration.
+- Ajoute une page provisoire dashboard-eleve.html, destinée à être remplacée par le futur tableau de bord fourni.
+
+INSTALLATION SÛRE
+1. Arrête EDUSIRA dans PowerShell avec Ctrl+C.
+2. Fais une copie complète du dossier EDUSIRA avant de continuer.
+3. Ouvre ce ZIP et copie son contenu dans le dossier principal EDUSIRA.
+4. Accepte le remplacement des fichiers existants. Le fichier dashboard-eleve.html est nouveau.
+5. NE SUPPRIME PAS et NE REMPLACE PAS edusira.db (ou nawoki.db), secret.key, ni .admin-access-code.
+6. Redémarre le serveur comme d'habitude : py serveur.py. Si tu utilises le lanceur d'aperçu mobile, redémarre plutôt ce lanceur.
+
+MIGRATION DE LA BASE
+Au prochain démarrage, EDUSIRA crée automatiquement deux nouvelles tables :
+- enseignant_codes
+- eleves_enseignants
+Les tables et comptes déjà présents ne sont pas supprimés. Les anciens comptes élèves peuvent se connecter, puis entrer le code de leur professeur dans leur espace provisoire.
+
+UTILISATION
+- Crée ou ouvre une session avec un compte ENSEIGNANT normal (pas le code administrateur).
+- Le code de rattachement apparaît dans le tableau de bord professeur.
+- Communique ce code aux élèves.
+- À l'inscription, l'élève choisit son niveau et peut saisir le code.
+- Le niveau choisi doit faire partie des niveaux enseignés par ce professeur.
+- S'il ne saisit pas de code pendant l'inscription, il pourra le faire ensuite dans son espace provisoire.
+
+IMPORTANT
+Le tableau de bord élève inclus est provisoire. Il confirme la connexion et permet le rattachement ; il est prévu pour être remplacé par le modèle que tu transmettras.
+Les progressions restent « Non évalué » tant qu'aucune évaluation réelle n'a été enregistrée. Aucune note fictive n'est créée.

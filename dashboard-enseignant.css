@@ -1,0 +1,896 @@
+/* =====================================
+   1. REGLAGES GENERAUX
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F6F4EE;
+    color: #34485A;
+    min-height: 100vh;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* =====================================
+   2. BARRE LATERALE
+===================================== */
+
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background: #34485A;
+    color: #FFFFFF;
+    padding: 25px 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+}
+
+
+/* =====================================
+   3. LOGO
+===================================== */
+
+.logo {
+    margin-bottom: 40px;
+}
+
+.logo h2 {
+    font-size: 27px;
+    color: #8EA58E;
+    letter-spacing: 2px;
+}
+
+.logo p {
+    font-size: 13px;
+    color: #FFFFFF;
+    margin-top: 5px;
+}
+
+
+/* =====================================
+   4. MENU DE NAVIGATION
+===================================== */
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-menu a,
+.sidebar-bottom a {
+    text-decoration: none;
+    color: #FFFFFF;
+    padding: 13px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.sidebar-menu a:hover,
+.sidebar-bottom a:hover {
+    background: #637F6C;
+}
+
+.sidebar-menu a.active {
+    background: #8EA58E;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+
+/* =====================================
+   5. BAS DE LA BARRE LATERALE
+===================================== */
+
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+/* =====================================
+   6. BOUTON MENU MOBILE
+===================================== */
+
+.menu-toggle {
+    display: none;
+    border: none;
+    background: #637F6C;
+    color: #FFFFFF;
+    padding: 9px 13px;
+    font-size: 23px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+
+/* =====================================
+   7. EN-TETE
+===================================== */
+
+.topbar {
+    background: #FFFFFF;
+    padding: 20px 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 1px solid #E5E2D9;
+}
+
+.topbar h1 {
+    color: #34485A;
+    font-size: 23px;
+}
+
+.topbar p {
+    color: #68747C;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.teacher-profile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: #34485A;
+}
+
+.profile-avatar {
+    width: 42px;
+    height: 42px;
+    background: #8EA58E;
+    color: #FFFFFF;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+}
+
+
+/* =====================================
+   8. CONTENU DU DASHBOARD
+===================================== */
+
+.dashboard-content {
+    padding: 30px;
+}
+
+.welcome-section {
+    margin-bottom: 25px;
+}
+
+.welcome-section h2 {
+    color: #34485A;
+    font-size: 22px;
+}
+
+.welcome-section p {
+    color: #68747C;
+    margin-top: 8px;
+}
+
+
+/* =====================================
+   9. CARTES STATISTIQUES
+===================================== */
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: #FFFFFF;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #E5E2D9;
+    box-shadow: 0 3px 12px rgba(20, 37, 74, 0.05);
+}
+
+.stat-card h3 {
+    color: #68747C;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.stat-card p {
+    color: #8EA58E;
+    font-size: 28px;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+.stat-card span {
+    color: #68747C;
+    font-size: 12px;
+}
+
+
+/* =====================================
+   10. SECTIONS DU DASHBOARD
+===================================== */
+
+.dashboard-sections {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.dashboard-card {
+    background: #FFFFFF;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #E5E2D9;
+    box-shadow: 0 3px 12px rgba(20, 37, 74, 0.05);
+    min-height: 250px;
+}
+
+.dashboard-card h3 {
+    color: #34485A;
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.dashboard-card p {
+    color: #68747C;
+    font-size: 14px;
+}
+
+
+/* =====================================
+   11. TABLETTES
+===================================== */
+
+@media screen and (max-width: 1000px) {
+
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-sections {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+
+/* =====================================
+   12. TELEPHONES
+===================================== */
+
+@media screen and (max-width: 768px) {
+
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .main-content {
+        width: 100%;
+        padding-top: 65px;
+    }
+
+    .menu-toggle {
+        display: block;
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        z-index: 1000;
+    }
+
+    .sidebar {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: 10px;
+
+        width: calc(100% - 20px);
+        min-height: auto;
+
+        z-index: 999;
+
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar.show {
+        display: flex;
+    }
+
+    .sidebar-menu {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sidebar-bottom {
+        margin-top: 20px;
+    }
+
+    .dashboard-sections {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =====================================
+   13. PETITS TELEPHONES
+===================================== */
+
+@media screen and (max-width: 480px) {
+
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 18px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .topbar h1 {
+        font-size: 19px;
+    }
+
+    .topbar p {
+        font-size: 13px;
+    }
+
+    .teacher-profile {
+        gap: 12px;
+    }
+
+    .dashboard-content {
+        padding: 18px;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+
+}
+/* CAPACITÉ D'ACCUEIL */
+
+.capacity-section {
+    background: #FFFFFF;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(20, 37, 74, 0.06);
+}
+
+.capacity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.capacity-header h3 {
+    color: #34485A;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.capacity-header p {
+    color: #718096;
+    font-size: 14px;
+}
+
+.capacity-status {
+    background: #E6F7ED;
+    color: #16834A;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.capacity-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.capacity-number strong {
+    font-size: 32px;
+    color: #34485A;
+}
+
+.capacity-number span {
+    color: #718096;
+    font-size: 14px;
+}
+
+.capacity-info p {
+    color: #718096;
+    font-size: 14px;
+}
+
+.capacity-progress {
+    width: 100%;
+    height: 12px;
+    background: #E8EDF5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.capacity-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #8EA58E;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.capacity-message {
+    margin-top: 13px;
+    color: #718096;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .capacity-section {
+        padding: 18px;
+    }
+
+    .capacity-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .capacity-info {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+}
+/* CENTRE PEDAGOGIQUE SENKU */
+
+.senku-section {
+    background: #FFFFFF;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(20, 37, 74, 0.06);
+}
+
+.senku-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.senku-label {
+    color: #8EA58E;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.senku-header h2 {
+    color: #34485A;
+    font-size: 21px;
+    margin: 8px 0;
+}
+
+.senku-header p {
+    color: #718096;
+    font-size: 14px;
+}
+
+.senku-status {
+    background: #E6F7ED;
+    color: #16834A;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.senku-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.senku-card {
+    background: #F6F4EE;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #E5ECF7;
+    transition: 0.3s ease;
+}
+
+.senku-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(20, 37, 74, 0.08);
+}
+
+.senku-icon {
+    font-size: 27px;
+    margin-bottom: 13px;
+}
+
+.senku-card h3 {
+    color: #34485A;
+    font-size: 16px;
+    margin-bottom: 9px;
+}
+
+.senku-card p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.senku-card a {
+    color: #8EA58E;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.senku-card a:hover {
+    text-decoration: underline;
+}
+
+/* RESPONSIVE SENKU */
+
+@media (max-width: 700px) {
+
+    .senku-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .senku-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .senku-section {
+        padding: 17px;
+    }
+
+    .senku-header h2 {
+        font-size: 18px;
+    }
+
+    .senku-card {
+        padding: 18px;
+    }
+
+}
+/* SECTION MES ÉLÈVES */
+
+.students-section {
+    background: #FFFFFF;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(20, 37, 74, 0.06);
+}
+
+.students-header {
+    margin-bottom: 25px;
+}
+
+.students-label {
+    color: #8EA58E;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.students-header h2 {
+    color: #34485A;
+    font-size: 21px;
+    margin: 8px 0;
+}
+
+.students-header p {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* RÉSUMÉ */
+
+.students-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.student-summary-card {
+    background: #F6F4EE;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #E5ECF7;
+}
+
+.student-summary-card span {
+    display: block;
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.student-summary-card strong {
+    color: #34485A;
+    font-size: 25px;
+}
+
+/* RECHERCHE ET FILTRE */
+
+.students-toolbar {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.students-toolbar input,
+.students-toolbar select {
+    padding: 12px 15px;
+    border: 1px solid #DCE4F0;
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+    color: #34485A;
+}
+
+.students-toolbar input {
+    flex: 1;
+}
+
+.students-toolbar input:focus,
+.students-toolbar select:focus {
+    border-color: #8EA58E;
+}
+
+/* TABLEAU */
+
+.students-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.students-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.students-table th {
+    text-align: left;
+    padding: 15px 12px;
+    color: #718096;
+    font-size: 12px;
+    background: #F6F4EE;
+}
+
+.students-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #EDF1F7;
+    color: #34485A;
+    font-size: 13px;
+}
+
+/* IDENTITÉ */
+
+.student-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.student-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #E5EEFF;
+    color: #8EA58E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* PROGRESSION */
+
+.student-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.student-progress-track {
+    width: 75px;
+    height: 7px;
+    background: #E8EDF5;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.student-progress-track span {
+    display: block;
+    height: 100%;
+    background: #8EA58E;
+    border-radius: 10px;
+}
+
+/* STATUTS */
+
+.student-status {
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-good {
+    background: #E6F7ED;
+    color: #16834A;
+}
+
+.status-warning {
+    background: #FDE8E8;
+    color: #D93025;
+}
+
+.status-progress {
+    background: #FFF3CD;
+    color: #A66B00;
+}
+
+/* BOUTON PROFIL */
+
+.student-view-btn {
+    background: #EAF1FF;
+    color: #8EA58E;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.student-view-btn:hover {
+    background: #8EA58E;
+    color: #FFFFFF;
+}
+
+/* NOTE */
+
+.students-demo-note {
+    margin-top: 18px;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .students-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .students-toolbar {
+        flex-direction: column;
+    }
+
+    .students-section {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .students-header h2 {
+        font-size: 18px;
+    }
+
+    .student-summary-card {
+        padding: 16px;
+    }
+
+}
+/* EDUSIRA — fusion du code de classe et des états réels */
+.teacher-code-panel{background:#fff;border:1px solid rgba(52,72,90,.12);border-radius:18px;padding:22px;margin:22px 0;box-shadow:0 8px 24px rgba(52,72,90,.06)}
+.teacher-code-panel h2{color:#34485a;margin:6px 0}.teacher-code-panel p{color:#68747c;line-height:1.5}
+.teacher-code-value{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.teacher-code-value strong{font-size:1.45rem;letter-spacing:.12em;color:#34485a;background:#f6f4ee;padding:10px 16px;border-radius:10px}
+.teacher-code-value button{background:#637f6c;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+#teacherCodeFeedback{min-height:1.3em;margin-top:8px;font-size:.9rem;color:#637f6c}
+.students-data-note{color:#68747c;line-height:1.5;margin-top:14px}
+.students-empty{padding:24px;text-align:center;color:#68747c}
+
+
+/* Les états masqués doivent rester masqués même avec les styles des cartes. */
+[hidden] { display: none !important; }
+
+
+/* Menu mobile EDUSIRA : ouverture latérale douce depuis le bouton. */
+@media (max-width: 768px) {
+    .sidebar {
+        display: flex !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(65vw, 320px) !important;
+        min-width: 230px;
+        height: 100dvh;
+        min-height: 100dvh !important;
+        overflow-y: auto;
+        z-index: 1000;
+        border-radius: 0 18px 18px 0;
+        transform: translateX(-105%);
+        transition: transform .32s cubic-bezier(.2,.75,.25,1);
+        box-shadow: 12px 0 32px rgba(20,35,48,.18);
+    }
+    .sidebar.show { display: flex !important; transform: translateX(0); }
+    .sidebar-menu { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+    .sidebar-menu a, .sidebar-bottom a { display: flex; align-items: center; min-height: 44px; gap: 12px; }
+    .menu-toggle { position: relative; z-index: 1001; }
+}
+body.sidebar-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    background: rgba(17, 27, 38, .34);
+    backdrop-filter: blur(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .sidebar { transition: none !important; }
+}
