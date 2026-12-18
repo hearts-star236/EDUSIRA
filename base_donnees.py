@@ -509,6 +509,16 @@ class BaseDonnees:
         return {"tentative_id": tentative_id, "score": score, "total": len(questions),
                 "pourcentage": round(100 * score / len(questions), 1)}
 
+    def historique_quiz_eleve(self, eleve_id):
+        lignes = self.conn.execute(
+            "SELECT t.id,t.date,t.score,t.total,q.titre AS quiz_titre,q.matiere "
+            "FROM quiz_tentatives t JOIN quiz q ON q.id=t.quiz_id "
+            "WHERE t.eleve_id=? ORDER BY t.date DESC,t.id DESC LIMIT 50",
+            (eleve_id,),
+        ).fetchall()
+        return [dict(ligne) | {"pourcentage": round(100 * ligne["score"] / ligne["total"], 1)}
+                for ligne in lignes]
+
     def resultats_quiz_enseignant(self, enseignant_id):
         lignes = self.conn.execute(
             "SELECT t.id,t.date,t.score,t.total,q.titre AS quiz_titre,q.matiere,"
