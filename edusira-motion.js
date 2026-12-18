@@ -52,6 +52,24 @@
     window.addEventListener("online", afficherEtatReseau);
     window.addEventListener("offline", afficherEtatReseau);
     afficherEtatReseau();
+
+    // À la déconnexion, effacer les données pédagogiques locales de cet appareil.
+    document.addEventListener("click", event => {
+        const lien = event.target.closest("a[href]");
+        if (!lien) return;
+        let destination;
+        try { destination = new URL(lien.href, window.location.href); } catch (_) { return; }
+        if (destination.origin !== window.location.origin || destination.pathname !== "/deconnexion") return;
+        event.preventDefault();
+        const nettoyage = window.EDUSIRAOffline?.clearAll
+            ? window.EDUSIRAOffline.clearAll().catch(() => {})
+            : Promise.resolve();
+        Promise.resolve(nettoyage).finally(() => {
+            navigator.serviceWorker?.controller?.postMessage("CLEAR_PRIVATE_CACHE");
+            window.location.assign(destination.href);
+        });
+    }, true);
+
     const configs = [
         { match: p => p === "/" || p.endsWith("/index.html"), page: "home", target: ".welcome-container", words: ["APPRENDRE", "EXPLORER", "GRANDIR"] },
         { match: p => p.endsWith("/connexion.html"), page: "login", target: ".login-container", words: ["CONFIANCE", "PROGRÈS", "RÉUSSIR"] },
