@@ -146,7 +146,7 @@
         });
       } catch (networkError) {
         if (navigator.onLine && !(networkError instanceof TypeError)) throw networkError;
-        await window.EDUSIRAOffline.queueAttempt(currentQuiz.id, answers);
+        await window.EDUSIRAOffline.queueAttempt(currentQuiz.id, answers, clientId);
         quizBoxEl.classList.add("hidden"); resultBoxEl.classList.remove("hidden");
         byId("final-score").textContent = "Réponses enregistrées sur cet appareil";
         byId("save-status").textContent = "Connexion interrompue. Le résultat sera calculé à la reconnexion.";
