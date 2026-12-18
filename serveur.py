@@ -1071,7 +1071,11 @@ def api_cours_enseignant(utilisateur):
         nom_stockage = f"{uuid.uuid4().hex}.pdf"
         chemin = DOSSIER_COURS / nom_stockage
         fichier.save(chemin)
-        chemin_relatif = str(chemin.relative_to(DOSSIER))
+        try:
+            chemin_relatif = str(chemin.relative_to(DOSSIER))
+        except ValueError:
+            # Un disque Render monté peut être en dehors du dossier du projet.
+            chemin_relatif = str(chemin)
     else:
         return jsonify(erreur="Sélectionne le document PDF du cours."), 400
 
