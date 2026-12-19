@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Créer et publier des quiz pour les élèves EDUSIRA.">
+<title>EDUSIRA | Gestion des quiz</title>
+<link rel="stylesheet" href="/gestion-quiz.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0c2054">
+<script src="/gestion-quiz.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+ <div class="brand"><i class="fa-solid fa-graduation-cap"></i><span>EDUSIRA</span></div>
+ <p class="side-caption">Espace enseignant</p>
+ <nav>
+  <a href="/dashboard-enseignant.html"><i class="fa-solid fa-house"></i> Tableau de bord</a>
+  <a href="/meseleves.html"><i class="fa-solid fa-users"></i> Mes élèves</a>
+  <a href="/mescours.html"><i class="fa-solid fa-book"></i> Mes cours</a>
+  <a class="active" href="/gestion-quiz.html"><i class="fa-solid fa-clipboard-question"></i> Mes quiz</a>
+  <a href="/senku.html"><i class="fa-solid fa-robot"></i> SENKU</a>
+  <a href="/deconnexion"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a>
+ </nav>
+</aside>
+<main class="main">
+ <header class="topbar"><div><span class="eyebrow">OUTIL PÉDAGOGIQUE</span><h1>Créer et gérer mes quiz</h1><p>Prépare des questions, choisis la bonne réponse et publie ton quiz à ta classe.</p></div><a class="back-link" href="/dashboard-enseignant.html">← Tableau de bord</a></header>
+ <p class="notice" id="page-status" role="status" aria-live="polite">Chargement de tes quiz...</p>
+ <section class="panel">
+  <div class="section-title"><div><h2><i class="fa-solid fa-circle-plus"></i> Nouveau quiz</h2><p>Chaque question comporte quatre réponses et une seule bonne réponse.</p></div></div>
+  <form id="quiz-form">
+   <div class="form-grid">
+    <label>Titre du quiz<input name="titre" type="text" minlength="3" maxlength="120" placeholder="Ex. Les fractions" required></label>
+    <label>Matière<input name="matiere" type="text" maxlength="80" placeholder="Ex. Mathématiques" required></label>
+    <label>Niveau scolaire<select name="niveau" required><option value="">Choisir un niveau</option><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option></select></label>
+    <label>Publication<select name="statut"><option value="draft">Enregistrer comme brouillon</option><option value="published">Publier pour mes élèves</option></select></label>
+   </div>
+   <label class="full">Description<textarea name="description" rows="2" maxlength="500" placeholder="Présente brièvement l'objectif du quiz."></textarea></label>
+   <div class="section-title question-heading"><div><h2>Questions</h2><p>Deux questions minimum, vingt maximum.</p></div><button id="add-question" class="button button-light" type="button"><i class="fa-solid fa-plus"></i> Ajouter une question</button></div>
+   <div id="question-list"></div>
+   <button class="button button-primary" type="submit" id="save-quiz"><i class="fa-solid fa-floppy-disk"></i> Enregistrer le quiz</button>
+  </form>
+ </section>
+ <section class="panel">
+  <div class="section-title"><div><h2><i class="fa-solid fa-list-check"></i> Mes quiz enregistrés</h2><p>Tu peux publier, dépublier ou supprimer un quiz sans résultats.</p></div></div>
+  <div id="quiz-list" class="quiz-list"><p>Chargement...</p></div>
+ </section>
+</main>
+<script src="/pwa-register.js" defer></script>
+</body></html>
