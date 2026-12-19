@@ -79,8 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
    if(answerSelected)return;answerSelected=true;
    const question=currentQuiz.questions[currentIndex];selectedAnswers[String(question.id)]=selected;
    $("options-container").querySelectorAll("button").forEach(item=>{item.disabled=true;});
-   button.classList.add("correct");$("quiz-feedback").textContent="Réponse enregistrée. Tu découvriras la correction à la fin du quiz.";
-   $("quiz-feedback").className="quiz-feedback correct-feedback";
+   button.classList.add("selected");$("quiz-feedback").textContent="Réponse enregistrée. Tu découvriras la correction à la fin du quiz.";
+   $("quiz-feedback").className="quiz-feedback neutral-feedback";
    const next=$("next-question-btn");next.classList.remove("hidden");
    next.innerHTML=currentIndex===currentQuiz.questions.length-1?'Voir mes résultats <i class="fas fa-arrow-right"></i>':'Question suivante <i class="fas fa-arrow-right"></i>';
  }
