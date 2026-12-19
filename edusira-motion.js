@@ -4,6 +4,72 @@
     "use strict";
 
     const path = (window.location.pathname || "/").toLowerCase();
+
+    // Socle PWA : manifeste et cache de ressources publiques uniquement.
+    // Les pages privées, sessions et réponses API ne sont jamais mises en cache.
+    if (!document.querySelector('link[rel="manifest"]')) {
+        const manifest = document.createElement("link");
+        manifest.rel = "manifest";
+        manifest.href = "/manifest.webmanifest";
+        document.head.appendChild(manifest);
+    }
+    if (!document.querySelector('meta[name="theme-color"]')) {
+        const theme = document.createElement("meta");
+        theme.name = "theme-color";
+        theme.content = "#173b70";
+        document.head.appendChild(theme);
+    }
+    if (!document.querySelector('meta[name="apple-mobile-web-app-capable"]')) {
+        const capable = document.createElement("meta");
+        capable.name = "apple-mobile-web-app-capable";
+        capable.content = "yes";
+        document.head.appendChild(capable);
+    }
+
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
+                .catch(error => console.warn("EDUSIRA : installation hors ligne indisponible.", error));
+        }, { once: true });
+    }
+
+    // Indication discrète de l'état réseau, sans bloquer les fonctions existantes.
+    const afficherEtatReseau = () => {
+        let indicateur = document.getElementById("edusira-network-status");
+        if (!navigator.onLine) {
+            if (!indicateur) {
+                indicateur = document.createElement("div");
+                indicateur.id = "edusira-network-status";
+                indicateur.setAttribute("role", "status");
+                indicateur.textContent = "Mode hors connexion — certaines fonctions sont indisponibles";
+                indicateur.style.cssText = "position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;padding:11px 14px;border-radius:12px;background:#7c2d12;color:#fff;text-align:center;font:600 13px system-ui;box-shadow:0 4px 18px #0002";
+                document.body.appendChild(indicateur);
+            }
+        } else if (indicateur) {
+            indicateur.remove();
+        }
+    };
+    window.addEventListener("online", afficherEtatReseau);
+    window.addEventListener("offline", afficherEtatReseau);
+    afficherEtatReseau();
+
+    // À la déconnexion, effacer les données pédagogiques locales de cet appareil.
+    document.addEventListener("click", event => {
+        const lien = event.target.closest("a[href]");
+        if (!lien) return;
+        let destination;
+        try { destination = new URL(lien.href, window.location.href); } catch (_) { return; }
+        if (destination.origin !== window.location.origin || destination.pathname !== "/deconnexion") return;
+        event.preventDefault();
+        const nettoyage = window.EDUSIRAOffline?.clearAll
+            ? window.EDUSIRAOffline.clearAll().catch(() => {})
+            : Promise.resolve();
+        Promise.resolve(nettoyage).finally(() => {
+            navigator.serviceWorker?.controller?.postMessage("CLEAR_PRIVATE_CACHE");
+            window.location.assign(destination.href);
+        });
+    }, true);
+
     const configs = [
         { match: p => p === "/" || p.endsWith("/index.html"), page: "home", target: ".welcome-container", words: ["APPRENDRE", "EXPLORER", "GRANDIR"] },
         { match: p => p.endsWith("/connexion.html"), page: "login", target: ".login-container", words: ["CONFIANCE", "PROGRÈS", "RÉUSSIR"] },

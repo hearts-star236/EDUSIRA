@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "EDUSIRA",
+  "short_name": "EDUSIRA",
+  "description": "Plateforme d'apprentissage EDUSIRA avec l'assistant SENKU.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#173b70",
+  "icons": [
+    {
+      "src": "/logo-edusira.jpeg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

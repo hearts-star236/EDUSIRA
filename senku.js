@@ -80,6 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Capture micro côté navigateur ; transcription Vosk et synthèse vocale côté Flask local.
     let mediaRecorder = null;
     let mediaStream = null;
+    let offlineSpeechRecognition = null;
     let recordedChunks = [];
     let isRecordingVoice = false;
     let voiceStopTimer = null;
@@ -416,6 +417,31 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    async function reponseLocaleSENKU(question) {
+        try {
+            const cours = await window.EDUSIRAOffline.getCourses();
+            const mots = String(question || "").toLocaleLowerCase("fr").split(/[^a-zà-ÿ0-9]+/i).filter(mot => mot.length > 3);
+            const candidats = (cours || []).map(c => {
+                const texte = [c.titre, c.matiere, c.chapitre, c.lecon, c.description, c.texte_fr].filter(Boolean).join(" ");
+                const normalise = texte.toLocaleLowerCase("fr");
+                const score = mots.reduce((total, mot) => total + (normalise.includes(mot) ? 1 : 0), 0);
+                return { cours: c, texte, score };
+            }).filter(item => item.score > 0).sort((a,b) => b.score - a.score);
+            if (candidats.length) {
+                const choix = candidats[0];
+                const extrait = choix.texte.slice(0, 1800);
+                return "Je suis en mode révision hors connexion. Je ne peux pas interroger le modèle d'intelligence artificielle pour le moment, mais j'ai retrouvé un contenu de tes cours qui peut t'aider :\n\n"
+                    + "Matière : " + (choix.cours.matiere || "Cours") + "\n"
+                    + "Leçon : " + (choix.cours.titre || "Sans titre") + "\n\n"
+                    + extrait + (choix.texte.length > 1800 ? "…" : "")
+                    + "\n\nQuand Internet reviendra, je pourrai reprendre une explication complète avec toi.";
+            }
+            return "Je suis SENKU en mode hors connexion. Je peux retrouver des informations dans les cours déjà enregistrés sur cet appareil, mais le moteur IA complet nécessite encore Internet. Ouvre « Mes cours » et télécharge les leçons dont tu as besoin avant de te déconnecter.";
+        } catch (_) {
+            return "Je suis SENKU. Tu es hors connexion et aucun cours n'a encore été enregistré sur cet appareil. Connecte-toi et télécharge tes cours pour pouvoir les consulter ici plus tard.";
+        }
+    }
+
     // ENVOYER UN MESSAGE AU VRAI MOTEUR IA (via le serveur EDUSIRA)
     async function sendMessage(options = {}) {
 
@@ -442,6 +468,12 @@ document.addEventListener("DOMContentLoaded", function () {
         chatArea.scrollTop = chatArea.scrollHeight;
 
         try {
+            if (!navigator.onLine) {
+                const reponseLocale = await reponseLocaleSENKU(message);
+                if (activeConversationId === conversationId) addMessage(reponseLocale, "assistant");
+                if (options.parler) await lireReponseVocale(reponseLocale);
+                return;
+            }
             const conversation = getActiveConversation();
             const historique = (conversation ? conversation.messages : [])
                 .slice(-12)
@@ -490,7 +522,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } catch (erreur) {
             if (activeConversationId === conversationId) {
-                addMessage(erreur.message || "Une erreur empêche SENKU de répondre.", "assistant");
+                if (!navigator.onLine || erreur instanceof TypeError) {
+                    addMessage(await reponseLocaleSENKU(message), "assistant");
+                } else {
+                    addMessage(erreur.message || "Une erreur empêche SENKU de répondre.", "assistant");
+                }
             }
         } finally {
             attente.remove();
@@ -612,6 +648,55 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function demarrerEnregistrementVocal() {
+        if (!navigator.onLine) {
+            const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!Recognition) {
+                afficherEtatVocal("La reconnaissance vocale locale n'est pas prise en charge par ce navigateur. Tu peux écrire ta question hors connexion.");
+                return;
+            }
+            const recognition = new Recognition();
+            if (!("processLocally" in recognition)) {
+                afficherEtatVocal("Ce navigateur ne propose pas encore la reconnaissance vocale entièrement locale. La voix nécessite Internet sur cet appareil.");
+                return;
+            }
+            if (isSending) { afficherEtatVocal("Attends la réponse de SENKU avant de parler à nouveau."); return; }
+            try {
+                recognition.lang = "fr-FR";
+                recognition.processLocally = true;
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.onresult = function (event) {
+                    const transcription = event.results?.[0]?.[0]?.transcript?.trim();
+                    if (!transcription) { afficherEtatVocal("Je n'ai pas reconnu de parole. Réessaie."); return; }
+                    messageInput.value = transcription;
+                    afficherEtatVocal("Question reconnue localement : « " + transcription + " »");
+                    sendMessage({ parler: false });
+                };
+                recognition.onerror = function (event) {
+                    afficherEtatVocal(event.error === "language-not-supported"
+                        ? "Le pack français de reconnaissance locale n'est pas installé sur cet appareil."
+                        : "La reconnaissance vocale locale n'a pas fonctionné. Tu peux écrire ta question.");
+                };
+                recognition.onend = function () {
+                    if (offlineSpeechRecognition === recognition) {
+                        offlineSpeechRecognition = null;
+                        remettreMicrophoneAuRepos();
+                    }
+                };
+                offlineSpeechRecognition = recognition;
+                isRecordingVoice = true;
+                voiceButton.classList.add("is-recording");
+                voiceButton.innerHTML = '<i class="fas fa-stop"></i><span>Terminer</span>';
+                voiceButton.setAttribute("aria-pressed", "true");
+                afficherEtatVocal("Reconnaissance vocale locale : parle maintenant.", "is-active");
+                recognition.start();
+            } catch (error) {
+                offlineSpeechRecognition = null;
+                remettreMicrophoneAuRepos();
+                afficherEtatVocal("Impossible de démarrer la reconnaissance vocale locale : " + (error.message || "fonction indisponible."));
+            }
+            return;
+        }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
             afficherEtatVocal("Microphone indisponible. Utilise localhost ou une adresse HTTPS.");
             return;
@@ -661,12 +746,32 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function arreterEnregistrementVocal() {
+        if (offlineSpeechRecognition) {
+            afficherEtatVocal("Fin de la reconnaissance locale…", "is-processing");
+            try { offlineSpeechRecognition.stop(); } catch (_) {}
+            return;
+        }
         if (!isRecordingVoice || !mediaRecorder || mediaRecorder.state === "inactive") return;
         afficherEtatVocal("Préparation de ton message vocal…", "is-processing");
         mediaRecorder.stop();
     }
 
     async function lireReponseVocale(texte) {
+        if (!navigator.onLine && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(texte);
+                utterance.lang = "fr-FR";
+                utterance.rate = 0.95;
+                utterance.onend = function () { afficherEtatVocal("Lecture locale terminée."); };
+                utterance.onerror = function () { afficherEtatVocal("La voix locale n'est pas disponible sur cet appareil. La réponse écrite reste affichée."); };
+                afficherEtatVocal("Lecture avec la voix installée sur cet appareil…", "is-processing");
+                window.speechSynthesis.speak(utterance);
+            } catch (_) {
+                afficherEtatVocal("La voix locale n'est pas disponible. La réponse écrite reste affichée.");
+            }
+            return;
+        }
         try {
             afficherEtatVocal("SENKU prépare sa réponse orale…", "is-processing");
             const response = await fetch("/api/senku/parler", {

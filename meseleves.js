@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (grade && [...grade.options].some(o => o.value === (params.get("niveau") || "all"))) grade.value = params.get("niveau") || "all";
     const set = (id, value) => { const node = $(id); if (node) node.textContent = value; };
     let students = [];
+    let quizResults = [];
     const initials = name => String(name || "Élève").trim().split(/\s+/).slice(0,2).map(x => x[0] || "").join("").toLocaleUpperCase("fr") || "ÉL";
     function rowFor(student) {
         const row = document.createElement("tr"); row.dataset.studentId = student.id; row.dataset.name = student.nom || ""; row.dataset.level = student.niveau_etude || "";
@@ -41,11 +42,20 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     function openProfile(student) {
         const overlay=document.createElement("div"); overlay.className="student-profile-overlay";
-        overlay.innerHTML='<section class="student-profile-dialog" role="dialog" aria-modal="true"><button class="student-profile-close" type="button" aria-label="Fermer">×</button><p class="student-profile-kicker">FICHE ÉLÈVE</p><h2></h2><div class="student-profile-details"><div><span>Niveau</span><strong data-f="niveau"></strong></div><div><span>Progression</span><strong data-f="progression"></strong></div><div><span>Évaluations</span><strong data-f="evaluations"></strong></div><div><span>Suivi</span><strong data-f="suivi"></strong></div></div><button class="student-profile-done" type="button">Fermer</button></section>';
+        overlay.innerHTML='<section class="student-profile-dialog" role="dialog" aria-modal="true"><button class="student-profile-close" type="button" aria-label="Fermer">×</button><p class="student-profile-kicker">FICHE ÉLÈVE</p><h2></h2><div class="student-profile-details"><div><span>Niveau</span><strong data-f="niveau"></strong></div><div><span>Progression</span><strong data-f="progression"></strong></div><div><span>Évaluations</span><strong data-f="evaluations"></strong></div><div><span>Suivi</span><strong data-f="suivi"></strong></div></div><h3 class="student-quiz-heading">Derniers résultats des quiz</h3><div class="student-quiz-results" data-f="quiz-results"></div><button class="student-profile-done" type="button">Fermer</button></section>';
         overlay.querySelector("h2").textContent=student.nom; overlay.querySelector('[data-f="niveau"]').textContent=student.niveau_etude||"—";
         overlay.querySelector('[data-f="progression"]').textContent=student.moyenne==null?"Non évalué":Math.round(student.moyenne)+"%";
         overlay.querySelector('[data-f="evaluations"]').textContent=String(student.nb_evaluations||0);
         overlay.querySelector('[data-f="suivi"]').textContent=student.tendance||"À évaluer";
+        const quizBox=overlay.querySelector('[data-f="quiz-results"]');
+        const attempts=quizResults.filter(item=>String(item.eleve_id)===String(student.id)).slice(0,10);
+        if(!attempts.length){const empty=document.createElement("p");empty.textContent="Aucun quiz terminé pour le moment.";quizBox.append(empty);}
+        attempts.forEach(attempt=>{
+            const item=document.createElement("div");item.className="student-quiz-result";
+            const label=document.createElement("span");label.textContent=(attempt.quiz_titre||"Quiz")+" · "+(attempt.matiere||"Matière");
+            const score=document.createElement("strong");score.textContent=attempt.score+"/"+attempt.total+" ("+attempt.pourcentage+"%)";
+            item.append(label,score);quizBox.append(item);
+        });
         const close=()=>overlay.remove(); overlay.querySelector(".student-profile-close").addEventListener("click",close); overlay.querySelector(".student-profile-done").addEventListener("click",close); overlay.addEventListener("click",e=>{if(e.target===overlay)close();}); document.addEventListener("keydown",function esc(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",esc);}}); document.body.append(overlay);
     }
     async function load() {
@@ -53,7 +63,13 @@ document.addEventListener("DOMContentLoaded", function () {
             const response=await fetch("/api/enseignant/dashboard",{credentials:"same-origin",headers:{Accept:"application/json"}}); const data=await response.json().catch(()=>({}));
             if(response.status===401){location.assign("/connexion.html?next=%2Fmeseleves.html");return;}
             if(!response.ok)throw new Error(data.erreur||"Impossible de charger les élèves.");
-            students=Array.isArray(data.eleves)?data.eleves:[]; body.replaceChildren();
+            students=Array.isArray(data.eleves)?data.eleves:[];
+            try {
+                const resultsResponse=await fetch("/api/enseignant/quiz/resultats",{credentials:"same-origin",headers:{Accept:"application/json"}});
+                const resultsData=await resultsResponse.json().catch(()=>({}));
+                if(resultsResponse.ok) quizResults=Array.isArray(resultsData.resultats)?resultsData.resultats:[];
+            } catch(_error) { quizResults=[]; }
+            body.replaceChildren();
             if(students.length)students.forEach(s=>body.append(rowFor(s))); else {const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="students-empty";td.textContent="Aucun élève n'est encore rattaché à ton compte. Communique ton code de classe aux élèves.";tr.append(td);body.append(tr);}
             updateStats(); filterRows(); set("studentsDataNote",students.length?"Ces profils proviennent des comptes réellement rattachés à ton compte.":"Aucun profil fictif n'est affiché. Les élèves apparaîtront après leur rattachement.");
         } catch(error){body.replaceChildren();const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent=error.message;tr.append(td);body.append(tr);}

@@ -1,0 +1,59 @@
+name: Vérifications EDUSIRA
+
+on:
+  push:
+    branches:
+      - fix/edusira-foundation
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vérifier la syntaxe Python
+        run: python -m py_compile serveur.py base_donnees.py
+      - name: Vérifier les scripts JavaScript
+        run: |
+          node --check edusira-motion.js
+          node --check service-worker.js
+          node --check offline-store.js
+          node --check mes-cours-eleve.js
+          node --check quiz-eleve.js
+          node --check senku.js
+      - name: Vérifier le manifeste PWA
+        run: python -m json.tool manifest.webmanifest > /dev/null
+      - name: Vérifier la migration SQLite hors connexion
+        run: |
+          python - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from base_donnees import BaseDonnees
+
+          with tempfile.TemporaryDirectory() as folder:
+              db = BaseDonnees(Path(folder) / "test-edusira.db")
+              columns = {row[1] for row in db.conn.execute("PRAGMA table_info(quiz_tentatives)")}
+              indexes = {row[1] for row in db.conn.execute("PRAGMA index_list(quiz_tentatives)")}
+              assert "client_id" in columns, "La colonne client_id manque"
+              assert "idx_quiz_tentatives_client" in indexes, "L'index anti-doublon manque"
+              db.fermer()
+          print("Migration SQLite hors connexion : OK")
+          PY
+      - name: Tester la migration vers le disque persistant
+        run: python tests/test_database_persistence.py
+      - name: Tester la synchronisation idempotente des quiz
+        run: python tests/test_offline_quiz_sync.py
+      - name: Vérifier le câblage hors connexion
+        run: python tests/test_offline_contract.py

@@ -42,7 +42,7 @@ ASSETS_PUBLICS = {
 }
 FICHIERS_PUBLICS = ASSETS_PUBLICS
 PAGES_ENSEIGNANT = {"dashboard-enseignant.html", "mescours.html", "meseleves.html", "senku.html", "parametres.html"}
-PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "senku.html"}
+PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "quiz-eleve.html", "senku.html"}
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -341,6 +341,16 @@ def page_mes_cours_eleve():
         return redirect("/dashboard-enseignant.html")
     return send_from_directory(DOSSIER, "mes-cours-eleve.html")
 
+@app.get("/quiz-eleve.html")
+def page_quiz_eleve():
+    with verrou:
+        utilisateur = base.utilisateur(session.get("uid"))
+    if not utilisateur:
+        return redirect("/connexion.html?next=%2Fquiz-eleve.html")
+    if utilisateur["role"] != "eleve":
+        return redirect("/dashboard-enseignant.html")
+    return send_from_directory(DOSSIER, "quiz-eleve.html")
+
 
 @app.get("/parametres.html")
 def page_parametres():
@@ -362,6 +372,22 @@ def raccourci_administrateur():
 def deconnexion_page():
     session.clear()
     return redirect("/connexion.html")
+
+
+@app.get("/manifest.webmanifest")
+def manifeste_application():
+    """Expose le manifeste PWA sans rendre les autres fichiers du projet publics."""
+    return send_file(
+        DOSSIER / "manifest.webmanifest",
+        mimetype="application/manifest+json",
+        max_age=3600,
+    )
+
+
+@app.get("/hors-ligne.html")
+def page_hors_ligne():
+    """Page publique affichée lorsque l'appareil ne peut joindre le serveur."""
+    return send_from_directory(DOSSIER, "hors-ligne.html")
 
 
 @app.get("/<path:nom_fichier>")
@@ -926,6 +952,55 @@ def api_rattacher_eleve(utilisateur):
     return jsonify(ok=True, message=f"Ton compte est maintenant rattaché à {rattachement['enseignant_nom']}.", enseignant_nom=rattachement["enseignant_nom"])
 
 
+@app.get("/api/eleve/quiz")
+@connecter_requis("eleve")
+def api_lister_quiz_eleve(utilisateur):
+    with verrou:
+        quiz = base.lister_quiz_eleve(utilisateur["id"])
+    return jsonify(quiz=quiz)
+
+
+@app.get("/api/eleve/quiz/<int:quiz_id>")
+@connecter_requis("eleve")
+def api_obtenir_quiz_eleve(utilisateur, quiz_id):
+    with verrou:
+        quiz = base.obtenir_quiz_eleve(quiz_id, utilisateur["id"])
+    if not quiz:
+        return jsonify(erreur="Quiz introuvable ou non disponible pour ta classe."), 404
+    return jsonify(quiz=quiz)
+
+
+@app.post("/api/eleve/quiz/<int:quiz_id>/tentatives")
+@connecter_requis("eleve")
+def api_soumettre_quiz_eleve(utilisateur, quiz_id):
+    donnees = request.get_json(silent=True)
+    reponses = donnees.get("reponses") if isinstance(donnees, dict) else None
+    client_id = donnees.get("client_id") if isinstance(donnees, dict) else None
+    try:
+        with verrou:
+            resultat = base.enregistrer_tentative_quiz(quiz_id, utilisateur["id"], reponses, client_id=client_id)
+            bilan = base.evaluer_niveau(utilisateur["id"])
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    return jsonify(ok=True, resultat=resultat, progression=bilan), 201
+
+
+@app.get("/api/eleve/quiz/resultats")
+@connecter_requis("eleve")
+def api_historique_quiz_eleve(utilisateur):
+    with verrou:
+        resultats = base.historique_quiz_eleve(utilisateur["id"])
+    return jsonify(resultats=resultats)
+
+
+@app.get("/api/enseignant/quiz/resultats")
+@connecter_requis("enseignant")
+def api_resultats_quiz_enseignant(utilisateur):
+    with verrou:
+        resultats = base.resultats_quiz_enseignant(utilisateur["id"])
+    return jsonify(resultats=resultats)
+
+
 @app.get("/api/enseignant/dashboard")
 @connecter_requis("enseignant")
 def api_dashboard_enseignant(utilisateur):
@@ -963,7 +1038,7 @@ def api_dashboard_enseignant(utilisateur):
     )
 
 
-DOSSIER_COURS = DOSSIER / "data" / "cours"
+DOSSIER_COURS = Path(os.environ.get("EDUSIRA_COURSES_DIR", str(DOSSIER / "data" / "cours"))).resolve()
 DOSSIER_COURS.mkdir(parents=True, exist_ok=True)
 
 
@@ -996,7 +1071,11 @@ def api_cours_enseignant(utilisateur):
         nom_stockage = f"{uuid.uuid4().hex}.pdf"
         chemin = DOSSIER_COURS / nom_stockage
         fichier.save(chemin)
-        chemin_relatif = str(chemin.relative_to(DOSSIER))
+        try:
+            chemin_relatif = str(chemin.relative_to(DOSSIER))
+        except ValueError:
+            # Un disque Render monté peut être en dehors du dossier du projet.
+            chemin_relatif = str(chemin)
     else:
         return jsonify(erreur="Sélectionne le document PDF du cours."), 400
 

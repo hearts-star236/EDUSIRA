@@ -13,9 +13,67 @@ from collections import Counter
 from pathlib import Path
 
 DOSSIER = Path(__file__).resolve().parent
-DB = Path(os.environ.get("EDUSIRA_DB_PATH", str(DOSSIER / "edusira.db")))
 ANCIENNE_DB = DOSSIER / "nawoki.db"
 SCHEMA = DOSSIER / "schema.sql"
+
+
+def _copier_base_sqlite(source: str | Path, destination: str | Path) -> bool:
+    """Copie une base SQLite de façon cohérente, y compris si elle utilise WAL.
+
+    Une base déjà présente à destination n'est jamais remplacée.
+    """
+    source = Path(source)
+    destination = Path(destination)
+    if destination.exists() or not source.is_file():
+        return False
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    connexion_source = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
+    connexion_destination = sqlite3.connect(str(destination))
+    try:
+        connexion_source.backup(connexion_destination)
+        connexion_destination.commit()
+    except Exception:
+        connexion_destination.close()
+        connexion_source.close()
+        try:
+            destination.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    else:
+        connexion_destination.close()
+        connexion_source.close()
+    return True
+
+
+def _resoudre_chemin_base_donnees() -> Path:
+    """Privilégie le disque Render /var/data et migre l'ancienne base sans l'écraser."""
+    chemin_configure = os.environ.get("EDUSIRA_DB_PATH", "").strip()
+    if chemin_configure:
+        destination = Path(chemin_configure)
+        if not destination.exists():
+            for source in (DOSSIER / "edusira.db", ANCIENNE_DB):
+                if source.resolve() != destination.resolve() and source.is_file():
+                    _copier_base_sqlite(source, destination)
+                    break
+        return destination
+
+    disque_render = Path("/var/data")
+    if disque_render.is_dir() and os.access(disque_render, os.W_OK):
+        destination = disque_render / "edusira.db"
+        if not destination.exists():
+            for source in (DOSSIER / "edusira.db", ANCIENNE_DB):
+                if source.is_file():
+                    _copier_base_sqlite(source, destination)
+                    break
+        return destination
+
+    # Sans disque persistant monté, on conserve le comportement local historique.
+    return DOSSIER / "edusira.db"
+
+
+DB = _resoudre_chemin_base_donnees()
 NIVEAUX = ("CP1", "CP2", "CE1", "CE2", "CM1", "CM2")
 LANGUES = ("Français", "Dioula", "Baoulé", "Ebrié", "Bété", "Sénoufo", "Agni", "Attié", "Autre")
 ROLES = ("eleve", "enseignant")
@@ -67,7 +125,9 @@ class BaseDonnees:
         self.conn.executescript(SCHEMA.read_text(encoding="utf-8"))
         self._assurer_colonnes_cours()
         self._assurer_colonnes_glossaire()
+        self._assurer_colonnes_quiz()
         self._charger_glossaire_initial()
+        self._charger_quiz_initial()
 
     def _assurer_colonnes_cours(self):
         """Ajoute les métadonnées nécessaires aux cours sans effacer les données existantes."""
@@ -99,6 +159,17 @@ class BaseDonnees:
             for nom, definition in migrations.items():
                 if nom not in colonnes:
                     self.conn.execute(f"ALTER TABLE glossaire ADD COLUMN {nom} {definition}")
+
+    def _assurer_colonnes_quiz(self):
+        """Ajoute la clé d'idempotence des tentatives hors ligne sans perdre l'historique."""
+        colonnes = {ligne[1] for ligne in self.conn.execute("PRAGMA table_info(quiz_tentatives)").fetchall()}
+        with self.conn:
+            if "client_id" not in colonnes:
+                self.conn.execute("ALTER TABLE quiz_tentatives ADD COLUMN client_id TEXT")
+            self.conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_quiz_tentatives_client "
+                "ON quiz_tentatives(eleve_id, client_id) WHERE client_id IS NOT NULL"
+            )
 
     def _charger_glossaire_initial(self):
         """Importe le glossaire fourni, sans écraser les corrections ultérieures."""
@@ -399,14 +470,180 @@ class BaseDonnees:
             return self._utilisateur_public(ligne)
         return None
 
-    def evaluer_niveau(self, identifiant_eleve):
+    def _charger_quiz_initial(self):
+        """Ajoute les quiz de départ une seule fois, sans écraser les quiz modifiés."""
+        quiz_initiaux = [
+            ("maths", "Mathématiques", [
+                ("Quelle est la valeur de 3/4 + 1/4 ?", ["1/2", "1", "4/8", "2"], 1),
+                ("Combien font 12 × 8 ?", ["84", "96", "104", "88"], 1),
+            ]),
+            ("francais", "Français", [
+                ("Quel est le pluriel de « cheval » ?", ["chevals", "chevaux", "chevaus", "chevax"], 1),
+                ("Dans « Il mange une pomme », quel est le verbe ?", ["Il", "mange", "une", "pomme"], 1),
+            ]),
+            ("histgeo", "Histoire-Géographie", [
+                ("Quel est le plus grand continent du monde ?", ["Afrique", "Amérique", "Asie", "Europe"], 2),
+                ("Quelle est la capitale politique de la Côte d'Ivoire ?", ["Abidjan", "Bouaké", "Yamoussoukro", "San-Pédro"], 2),
+            ]),
+        ]
+        with self.conn:
+            for slug, titre, questions in quiz_initiaux:
+                self.conn.execute(
+                    "INSERT OR IGNORE INTO quiz(titre,matiere,slug,est_publie) VALUES(?,?,?,1)",
+                    (titre, titre, slug),
+                )
+                quiz = self.conn.execute("SELECT id FROM quiz WHERE slug=?", (slug,)).fetchone()
+                if not quiz:
+                    continue
+                for position, (enonce, options, bonne_reponse) in enumerate(questions, start=1):
+                    self.conn.execute(
+                        "INSERT OR IGNORE INTO quiz_questions(quiz_id,position,enonce,options_json,bonne_reponse) "
+                        "VALUES(?,?,?,?,?)",
+                        (quiz["id"], position, enonce, json.dumps(options, ensure_ascii=False), bonne_reponse),
+                    )
+
+    def lister_quiz_eleve(self, eleve_id):
+        """Liste les quiz publics et ceux de l'enseignant auquel l'élève est rattaché."""
+        rattachement = self.conn.execute(
+            "SELECT enseignant_id FROM eleves_enseignants WHERE eleve_id=?", (eleve_id,)
+        ).fetchone()
+        enseignant_id = rattachement["enseignant_id"] if rattachement else None
         lignes = self.conn.execute(
-            "SELECT score,total FROM evaluations WHERE eleve_id=? ORDER BY date,id",
+            "SELECT q.id,q.titre,q.matiere,q.slug,COUNT(qq.id) AS nb_questions "
+            "FROM quiz q LEFT JOIN quiz_questions qq ON qq.quiz_id=q.id "
+            "WHERE q.est_publie=1 AND (q.enseignant_id IS NULL OR q.enseignant_id=?) "
+            "GROUP BY q.id ORDER BY q.enseignant_id IS NOT NULL,q.titre COLLATE NOCASE",
+            (enseignant_id,),
+        ).fetchall()
+        return [dict(ligne) for ligne in lignes]
+
+    def obtenir_quiz_eleve(self, quiz_id, eleve_id):
+        rattachement = self.conn.execute(
+            "SELECT enseignant_id FROM eleves_enseignants WHERE eleve_id=?", (eleve_id,)
+        ).fetchone()
+        enseignant_id = rattachement["enseignant_id"] if rattachement else None
+        quiz = self.conn.execute(
+            "SELECT id,titre,matiere,slug FROM quiz WHERE id=? AND est_publie=1 "
+            "AND (enseignant_id IS NULL OR enseignant_id=?)",
+            (quiz_id, enseignant_id),
+        ).fetchone()
+        if not quiz:
+            return None
+        questions = self.conn.execute(
+            "SELECT id,position,enonce,options_json FROM quiz_questions WHERE quiz_id=? ORDER BY position,id",
+            (quiz_id,),
+        ).fetchall()
+        return {
+            **dict(quiz),
+            "questions": [
+                {"id": q["id"], "position": q["position"], "enonce": q["enonce"],
+                 "options": json.loads(q["options_json"])}
+                for q in questions
+            ],
+        }
+
+    def enregistrer_tentative_quiz(self, quiz_id, eleve_id, reponses, client_id=None):
+        quiz = self.obtenir_quiz_eleve(quiz_id, eleve_id)
+        if not quiz or not quiz["questions"]:
+            raise ValueError("Ce quiz n'est pas disponible.")
+        if not isinstance(reponses, dict):
+            raise ValueError("Les réponses envoyées sont invalides.")
+        if client_id is not None:
+            if not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9-]{1,80}", client_id):
+                raise ValueError("L'identifiant de synchronisation est invalide.")
+            existante = self.conn.execute(
+                "SELECT id,score,total FROM quiz_tentatives WHERE eleve_id=? AND client_id=?",
+                (eleve_id, client_id),
+            ).fetchone()
+            if existante:
+                return {"tentative_id": existante["id"], "score": existante["score"],
+                        "total": existante["total"],
+                        "pourcentage": round(100 * existante["score"] / existante["total"], 1),
+                        "deja_enregistree": True}
+        questions = self.conn.execute(
+            "SELECT id,bonne_reponse,options_json FROM quiz_questions WHERE quiz_id=? ORDER BY position,id",
+            (quiz_id,),
+        ).fetchall()
+        ids = {str(q["id"]) for q in questions}
+        if set(reponses.keys()) != ids:
+            raise ValueError("Réponds à toutes les questions avant de valider.")
+        score = 0
+        lignes_reponses = []
+        for question in questions:
+            valeur = reponses.get(str(question["id"]))
+            options = json.loads(question["options_json"])
+            if isinstance(valeur, bool) or not isinstance(valeur, int):
+                raise ValueError("Une réponse est invalide.")
+            if valeur < 0 or valeur >= len(options):
+                raise ValueError("Une réponse est invalide.")
+            correcte = valeur == question["bonne_reponse"]
+            score += int(correcte)
+            lignes_reponses.append((question["id"], valeur, int(correcte)))
+        try:
+            with self.conn:
+                curseur = self.conn.execute(
+                    "INSERT INTO quiz_tentatives(quiz_id,eleve_id,score,total,client_id) VALUES(?,?,?,?,?)",
+                    (quiz_id, eleve_id, score, len(questions), client_id),
+                )
+                tentative_id = curseur.lastrowid
+                self.conn.executemany(
+                    "INSERT INTO quiz_reponses(tentative_id,question_id,reponse,est_correcte) VALUES(?,?,?,?)",
+                    [(tentative_id, *ligne) for ligne in lignes_reponses],
+                )
+        except sqlite3.IntegrityError:
+            if client_id is None:
+                raise
+            existante = self.conn.execute(
+                "SELECT id,score,total FROM quiz_tentatives WHERE eleve_id=? AND client_id=?",
+                (eleve_id, client_id),
+            ).fetchone()
+            if not existante:
+                raise
+            return {"tentative_id": existante["id"], "score": existante["score"],
+                    "total": existante["total"],
+                    "pourcentage": round(100 * existante["score"] / existante["total"], 1),
+                    "deja_enregistree": True}
+        return {"tentative_id": tentative_id, "score": score, "total": len(questions),
+                "pourcentage": round(100 * score / len(questions), 1)}
+
+    def historique_quiz_eleve(self, eleve_id):
+        lignes = self.conn.execute(
+            "SELECT t.id,t.date,t.score,t.total,q.titre AS quiz_titre,q.matiere "
+            "FROM quiz_tentatives t JOIN quiz q ON q.id=t.quiz_id "
+            "WHERE t.eleve_id=? ORDER BY t.date DESC,t.id DESC LIMIT 50",
+            (eleve_id,),
+        ).fetchall()
+        return [dict(ligne) | {"pourcentage": round(100 * ligne["score"] / ligne["total"], 1)}
+                for ligne in lignes]
+
+    def resultats_quiz_enseignant(self, enseignant_id):
+        lignes = self.conn.execute(
+            "SELECT t.id,t.date,t.score,t.total,q.titre AS quiz_titre,q.matiere,"
+            "u.id AS eleve_id,u.nom AS eleve_nom,u.niveau_etude "
+            "FROM quiz_tentatives t JOIN quiz q ON q.id=t.quiz_id "
+            "JOIN users u ON u.id=t.eleve_id "
+            "JOIN eleves_enseignants ee ON ee.eleve_id=u.id "
+            "WHERE ee.enseignant_id=? ORDER BY t.date DESC,t.id DESC LIMIT 200",
+            (enseignant_id,),
+        ).fetchall()
+        return [dict(ligne) | {"pourcentage": round(100 * ligne["score"] / ligne["total"], 1)}
+                for ligne in lignes]
+
+    def evaluer_niveau(self, identifiant_eleve):
+        anciennes = self.conn.execute(
+            "SELECT score,total,date AS ordre FROM evaluations WHERE eleve_id=?",
             (identifiant_eleve,),
         ).fetchall()
+        quiz = self.conn.execute(
+            "SELECT score,total,date AS ordre FROM quiz_tentatives WHERE eleve_id=?",
+            (identifiant_eleve,),
+        ).fetchall()
+        lignes = sorted([*anciennes, *quiz], key=lambda ligne: ligne["ordre"] or "")
         if not lignes:
             return None
-        pourcentages = [100 * ligne["score"] / ligne["total"] for ligne in lignes]
+        pourcentages = [100 * ligne["score"] / ligne["total"] for ligne in lignes if ligne["total"]]
+        if not pourcentages:
+            return None
         moyenne, niveau, tendance = niveau_depuis_notes(pourcentages)
         return {
             "eleve_id": identifiant_eleve,
