@@ -1,8 +1,10 @@
 """Vérifie la copie sûre d'une base SQLite vers le disque persistant."""
 import sqlite3
 import tempfile
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from base_donnees import _copier_base_sqlite
 
 
