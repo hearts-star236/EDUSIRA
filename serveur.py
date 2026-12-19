@@ -349,6 +349,10 @@ def accueil():
 def page_connexion():
     return send_from_directory(DOSSIER, "connexion.html")
 
+@app.get("/reset-password.html")
+def page_reset_password():
+    return send_from_directory(DOSSIER, "reset-password.html")
+
 
 @app.get("/inscription.html")
 def page_inscription():
@@ -593,6 +597,10 @@ def api_auth_bridge():
 
 @app.post("/api/inscription")
 def api_inscription():
+    return jsonify(
+        erreur="L'inscription passe désormais par Neon Auth. Recharge la page et réessaie."
+    ), 410
+
     donnees = request.get_json(silent=True)
     if not isinstance(donnees, dict):
         return jsonify(erreur="Les informations du formulaire sont manquantes."), 400
