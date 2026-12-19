@@ -13,7 +13,7 @@ export async function getNeonAuthClient() {
             }
 
             // The official Neon SDK handles Better Auth sessions and token refresh.
-            const { createAuthClient } = await import("https://esm.sh/@neon/auth@latest");
+            const { createAuthClient } = await import("https://esm.sh/@neon/auth@0.8.1");
             return createAuthClient(config.auth_url, {
                 fetchOptions: { credentials: "include" }
             });
