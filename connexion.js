@@ -91,7 +91,7 @@ if (boutonMotDePasseOublie) {
             }
             await authClient.requestPasswordReset({
                 email,
-                redirectTo: window.location.origin + "/connexion.html"
+                redirectTo: window.location.origin + "/reset-password.html"
             });
             alert("Un e-mail de réinitialisation a été envoyé si cette adresse possède un compte.");
         } catch (erreur) {
