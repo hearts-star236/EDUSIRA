@@ -45,8 +45,8 @@ ASSETS_PUBLICS = {
 FICHIERS_PUBLICS = ASSETS_PUBLICS
 # Le manifeste PWA et la page hors ligne ne font pas partie des extensions statiques habituelles.
 FICHIERS_PUBLICS.update({"manifest.webmanifest", "offline.html"})
-PAGES_ENSEIGNANT = {"dashboard-enseignant.html", "mescours.html", "meseleves.html", "senku.html", "parametres.html"}
-PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "senku.html"}
+PAGES_ENSEIGNANT = {"dashboard-enseignant.html", "mescours.html", "meseleves.html", "senku.html", "parametres.html", "gestion-quiz.html"}
+PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "senku.html", "mes-quiz-eleve.html"}
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -408,6 +408,26 @@ def page_mes_cours_eleve():
 @app.get("/parametres.html")
 def page_parametres():
     return page_enseignant("parametres.html")
+
+
+@app.get("/gestion-quiz.html")
+def page_gestion_quiz():
+    return page_enseignant("gestion-quiz.html")
+
+
+@app.get("/mes-quiz-eleve.html")
+def page_mes_quiz_eleve():
+    with verrou:
+        utilisateur = base.utilisateur(session.get("uid"))
+    if not utilisateur:
+        return redirect("/connexion.html?next=%2Fmes-quiz-eleve.html")
+    if utilisateur["role"] != "eleve":
+        return redirect("/dashboard-enseignant.html")
+    return send_from_directory(DOSSIER, "mes-quiz-eleve.html")
+
+@app.get("/quiz-eleve.html")
+def ancien_raccourci_quiz_eleve():
+    return redirect("/mes-quiz-eleve.html", code=302)
 
 
 @app.get("/administrateur.html")
@@ -1081,6 +1101,7 @@ def api_espace_eleve(utilisateur):
         rattache=bool(rattachement["enseignant_id"]),
         progression=bilan["moyenne"] if bilan else None,
         evaluations=bilan["nb_evaluations"] if bilan else 0,
+        quiz_realises=base.compter_quiz_eleve(utilisateur["id"]),
         niveau_acquis=bilan["niveau"] if bilan else "non évalué",
     )
 
@@ -1248,6 +1269,109 @@ def api_document_cours_eleve(utilisateur, cours_id):
         return jsonify(erreur="Le document du cours est introuvable."), 404
     return send_file(chemin, mimetype="application/pdf", as_attachment=False,
                      download_name=document.get("pdf_nom") or "cours.pdf", conditional=True)
+
+
+
+
+# =====================================
+# QUIZ — création enseignant et résultats élève
+# =====================================
+
+@app.route("/api/enseignant/quiz", methods=["GET", "POST"])
+@connecter_requis("enseignant")
+def api_quiz_enseignant(utilisateur):
+    if request.method == "GET":
+        with verrou:
+            quiz = base.lister_quiz_enseignant(utilisateur["id"]) if utilisateur.get("id") else []
+        return jsonify(quiz=quiz)
+
+    donnees = request.get_json(silent=True)
+    if not isinstance(donnees, dict):
+        return jsonify(erreur="Les informations du quiz sont invalides."), 400
+    try:
+        with verrou:
+            quiz = base.creer_quiz(
+                utilisateur.get("id"), donnees.get("titre"), donnees.get("matiere"),
+                donnees.get("niveau"), donnees.get("description"),
+                donnees.get("questions"), donnees.get("statut", "draft")
+            )
+        return jsonify(ok=True, quiz=quiz), 201
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    except Exception:
+        app.logger.exception("Impossible de créer le quiz.")
+        return jsonify(erreur="Le quiz n'a pas pu être enregistré."), 500
+
+
+@app.patch("/api/enseignant/quiz/<int:quiz_id>/publication")
+@connecter_requis("enseignant")
+def api_statut_quiz_enseignant(utilisateur, quiz_id):
+    donnees = request.get_json(silent=True)
+    statut = donnees.get("statut") if isinstance(donnees, dict) else None
+    try:
+        with verrou:
+            modifie = base.changer_statut_quiz(quiz_id, utilisateur.get("id"), statut)
+            quiz = base.obtenir_quiz_enseignant(quiz_id, utilisateur.get("id")) if modifie else None
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    if not modifie:
+        return jsonify(erreur="Quiz introuvable."), 404
+    return jsonify(ok=True, quiz=quiz)
+
+
+@app.delete("/api/enseignant/quiz/<int:quiz_id>")
+@connecter_requis("enseignant")
+def api_supprimer_quiz_enseignant(utilisateur, quiz_id):
+    try:
+        with verrou:
+            supprime = base.supprimer_quiz(quiz_id, utilisateur.get("id"))
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 409
+    if not supprime:
+        return jsonify(erreur="Quiz introuvable."), 404
+    return jsonify(ok=True)
+
+
+@app.get("/api/eleve/quiz")
+@connecter_requis("eleve")
+def api_liste_quiz_eleve(utilisateur):
+    with verrou:
+        quiz = base.lister_quiz_eleve(utilisateur["id"])
+    return jsonify(quiz=quiz)
+
+
+@app.get("/api/eleve/quiz/<int:quiz_id>")
+@connecter_requis("eleve")
+def api_detail_quiz_eleve(utilisateur, quiz_id):
+    with verrou:
+        quiz = base.obtenir_quiz_eleve(quiz_id, utilisateur["id"])
+    if not quiz:
+        return jsonify(erreur="Ce quiz n'est pas disponible pour ton compte."), 404
+    return jsonify(quiz=quiz)
+
+
+@app.post("/api/eleve/quiz/<int:quiz_id>/resultat")
+@connecter_requis("eleve")
+def api_resultat_quiz_eleve(utilisateur, quiz_id):
+    donnees = request.get_json(silent=True)
+    reponses = donnees.get("reponses") if isinstance(donnees, dict) else None
+    try:
+        with verrou:
+            resultat = base.enregistrer_tentative_quiz(quiz_id, utilisateur["id"], reponses)
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    except Exception:
+        app.logger.exception("Impossible d'enregistrer le résultat du quiz.")
+        return jsonify(erreur="Le résultat n'a pas pu être enregistré."), 500
+    return jsonify(ok=True, resultat=resultat)
+
+
+@app.get("/api/eleve/quiz/resultats")
+@connecter_requis("eleve")
+def api_historique_quiz_eleve(utilisateur):
+    with verrou:
+        resultats = base.lister_tentatives_quiz_eleve(utilisateur["id"])
+    return jsonify(resultats=resultats)
 
 
 @app.errorhandler(413)
