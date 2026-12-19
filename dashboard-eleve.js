@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 progressCircle.style.background = `conic-gradient(#637F6C ${value * 3.6}deg, #D7E5D9 ${value * 3.6}deg)`;
             }
             text("studentSuccessRate", data.progression == null ? "Non évaluée" : `${Math.round(data.progression)}%`);
-            text("studentQuizCount", String(data.evaluations || 0));
+            text("studentQuizCount", String(data.quiz_realises ?? data.evaluations ?? 0));
             const joinPanel = byId("studentJoinPanel");
             if (joinPanel) joinPanel.hidden = Boolean(data.rattache);
             message(data.rattache ? `Ton compte est rattaché à ${data.enseignant_nom}.` : "Ton compte est actif. Saisis le code de ton professeur pour rejoindre sa classe.");

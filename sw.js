@@ -1,9 +1,9 @@
 /* EDUSIRA — Service Worker PWA hors ligne/en ligne.
    Les pages sont mises en cache après consultation. Les API et sessions ne sont jamais cachées. */
-const VERSION = "edusira-pwa-v2";
+const VERSION = "edusira-pwa-v3-quiz";
 const CACHE_STATIC = `edusira-static-${VERSION}`;
 const CACHE_PAGES = `edusira-pages-${VERSION}`;
-const PRECACHE = ["/","/index.html","/connexion.html","/inscription.html","/offline.html","/manifest.webmanifest","/style.css","/edusira-motion.css","/script.js","/edusira-motion.js","/logo-edusira.jpeg","/senku-mascotte.png"];
+const PRECACHE = ["/","/index.html","/connexion.html","/inscription.html","/offline.html","/manifest.webmanifest","/style.css","/edusira-motion.css","/script.js","/edusira-motion.js","/logo-edusira.jpeg","/senku-mascotte.png","/mes-quiz-eleve.css","/mes-quiz-eleve.js","/gestion-quiz.css","/gestion-quiz.js"];
 function estDynamique(url) {
   return url.pathname.startsWith("/api/") || url.pathname.startsWith("/audio/") || url.pathname === "/deconnexion";
 }
