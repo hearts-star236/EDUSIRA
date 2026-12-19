@@ -1093,6 +1093,7 @@ def api_espace_eleve(utilisateur):
         return jsonify(erreur="Compte élève introuvable."), 404
     with verrou:
         bilan = base.evaluer_niveau(utilisateur["id"])
+        quiz_realises = base.compter_quiz_eleve(utilisateur["id"])
     return jsonify(
         nom=rattachement["nom"],
         email=rattachement["email"],
@@ -1101,7 +1102,7 @@ def api_espace_eleve(utilisateur):
         rattache=bool(rattachement["enseignant_id"]),
         progression=bilan["moyenne"] if bilan else None,
         evaluations=bilan["nb_evaluations"] if bilan else 0,
-        quiz_realises=base.compter_quiz_eleve(utilisateur["id"]),
+        quiz_realises=quiz_realises,
         niveau_acquis=bilan["niveau"] if bilan else "non évalué",
     )
 
