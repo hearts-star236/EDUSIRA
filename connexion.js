@@ -48,10 +48,23 @@ if (formulaireConnexion) {
                 throw new Error("La connexion Neon n'a pas abouti.");
             }
 
-            // Un compte déjà lié se connecte directement. Pour un ancien compte,
-            // cette étape prouve à nouveau que son mot de passe local est connu.
-            const ancienCompte = await neon.prepareLegacyAccount(email, password);
-            const resultat = await neon.bridgeEdusiraProfile(authClient, {});
+            // Les comptes déjà liés à Neon entrent directement. Un profil SQLite
+            // non encore lié exige une seconde preuve avec son ancien mot de passe.
+            let resultat;
+            try {
+                resultat = await neon.bridgeEdusiraProfile(authClient, {});
+            } catch (erreurLiaison) {
+                if (erreurLiaison.code === "legacy_proof_required") {
+                    await neon.prepareLegacyAccount(email, password);
+                    resultat = await neon.bridgeEdusiraProfile(authClient, {});
+                } else if (erreurLiaison.code === "profile_required") {
+                    throw new Error(
+                        "Ton compte Neon est valide, mais ton profil EDUSIRA n'est pas encore configuré. Utilise « Créer un compte » pour choisir ton profil et ta classe."
+                    );
+                } else {
+                    throw erreurLiaison;
+                }
+            }
 
             window.location.assign(resultat.destination || "/");
         } catch (erreur) {
