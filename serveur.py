@@ -236,6 +236,17 @@ CODES_NAVIGATION_ADMIN = {
     "I12SENKU": "/senku.html",
     "I12R": "/parametres.html",
     "I12PARAMETRES": "/parametres.html",
+    # Espaces élève et nouvelles pages pédagogiques
+    "I12DE": "/dashboard-eleve.html",
+    "I12DASHBOARDELEVE": "/dashboard-eleve.html",
+    "I12CE": "/mes-cours-eleve.html",
+    "I12COURSELEVE": "/mes-cours-eleve.html",
+    "I12QE": "/mes-quiz-eleve.html",
+    "I12QUIZELEVE": "/mes-quiz-eleve.html",
+    "I12Q": "/mes-quiz-eleve.html",
+    "I12GQ": "/gestion-quiz.html",
+    "I12GESTIONQUIZ": "/gestion-quiz.html",
+    "I12OFF": "/offline.html",
 }
 
 
@@ -330,6 +341,9 @@ def page_enseignant(nom_page: str = "dashboard-enseignant.html"):
 
 
 def page_eleve():
+    # La session administrateur peut ouvrir l'espace élève pour contrôle.
+    if administrateur_connecte():
+        return send_from_directory(DOSSIER, "dashboard-eleve.html")
     with verrou:
         utilisateur = base.utilisateur(session.get("uid"))
     if not utilisateur:
@@ -383,6 +397,8 @@ def page_mes_eleves():
 
 @app.get("/senku.html")
 def page_senku():
+    if administrateur_connecte():
+        return send_from_directory(DOSSIER, "senku.html")
     with verrou:
         utilisateur = base.utilisateur(session.get("uid"))
     if not utilisateur:
@@ -396,6 +412,8 @@ def page_senku():
 
 @app.get("/mes-cours-eleve.html")
 def page_mes_cours_eleve():
+    if administrateur_connecte():
+        return send_from_directory(DOSSIER, "mes-cours-eleve.html")
     with verrou:
         utilisateur = base.utilisateur(session.get("uid"))
     if not utilisateur:
@@ -417,6 +435,8 @@ def page_gestion_quiz():
 
 @app.get("/mes-quiz-eleve.html")
 def page_mes_quiz_eleve():
+    if administrateur_connecte():
+        return send_from_directory(DOSSIER, "mes-quiz-eleve.html")
     with verrou:
         utilisateur = base.utilisateur(session.get("uid"))
     if not utilisateur:
