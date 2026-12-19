@@ -893,3 +893,6 @@ a {
 .correction-item.wrong-answer { border-left: 4px solid #D96A6A; }
 #quiz-list-status { color: var(--gray); margin: 8px 0 14px; }
 @media(max-width:600px) { .quiz-history-item { align-items:flex-start; flex-direction:column; } }
+
+.option-btn.selected{background:#eef3f7;border-color:#7b91a8;color:var(--primary);font-weight:700}
+.quiz-feedback.neutral-feedback{background:#eef3f7;color:#3b5267}
