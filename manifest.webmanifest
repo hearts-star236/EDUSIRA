@@ -1,0 +1,17 @@
+{
+  "name": "EDUSIRA — L'intelligence au service de l'apprentissage",
+  "short_name": "EDUSIRA",
+  "description": "Plateforme éducative EDUSIRA avec l'assistant SENKU. Fonctionne en ligne et hors ligne.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c2054",
+  "theme_color": "#0c2054",
+  "icons": [
+    { "src": "/logo-edusira.jpeg", "sizes": "any", "type": "image/jpeg", "purpose": "any" },
+    { "src": "/senku-mascotte.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
