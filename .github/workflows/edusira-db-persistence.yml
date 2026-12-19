@@ -1,0 +1,25 @@
+name: Vérification de la persistance EDUSIRA
+
+on:
+  push:
+    branches:
+      - fix/render-sqlite-persistence
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Vérifier la syntaxe Python
+        run: python -m py_compile serveur.py base_donnees.py
+      - name: Tester la copie SQLite sans écrasement
+        run: python tests/test_database_persistence.py
