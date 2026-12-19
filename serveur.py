@@ -43,6 +43,8 @@ ASSETS_PUBLICS = {
     if fichier.is_file() and fichier.suffix.lower() in {".css", ".js", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 }
 FICHIERS_PUBLICS = ASSETS_PUBLICS
+# Le manifeste PWA et la page hors ligne ne font pas partie des extensions statiques habituelles.
+FICHIERS_PUBLICS.update({"manifest.webmanifest", "offline.html"})
 PAGES_ENSEIGNANT = {"dashboard-enseignant.html", "mescours.html", "meseleves.html", "senku.html", "parametres.html"}
 PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "senku.html"}
 app.config.update(
