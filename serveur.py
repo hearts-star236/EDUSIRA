@@ -547,6 +547,13 @@ def api_auth_bridge():
                 ), 409
             utilisateur = base.lier_identite_neon(identite["id"], identite["email"], profil_existant["id"])
         else:
+            # A user signing in directly may already have a Neon identity but still
+            # needs to choose an EDUSIRA role, class and teacher linkage first.
+            if not donnees.get("profil"):
+                return jsonify(
+                    erreur="Ton compte Neon existe, mais ton profil EDUSIRA n'est pas encore configuré. Utilise « Créer un compte ».",
+                    code="profile_required",
+                ), 409
             # New Neon user: create the EDUSIRA role/profile, keeping the existing
             # SQLite account system intact for classroom data during this transition.
             nom = str(donnees.get("nom") or identite["name"] or "").strip()
