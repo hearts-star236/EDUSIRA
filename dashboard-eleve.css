@@ -1032,3 +1032,12 @@ body.sidebar-open::before {
 @media (prefers-reduced-motion: reduce) {
     .sidebar { transition: none !important; }
 }
+
+
+/* Accès à l'espace des quiz depuis le tableau de bord élève. */
+.student-quiz-action{
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:11px 16px;border-radius:9px;background:#637F6C;color:#fff;
+ font-weight:700;text-decoration:none;border:0;cursor:pointer;
+}
+.student-quiz-action:hover{background:#526F5C;color:#fff}

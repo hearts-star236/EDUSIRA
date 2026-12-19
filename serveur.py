@@ -14,6 +14,8 @@ import unicodedata
 import urllib.error
 import urllib.request
 import wave
+import jwt
+from jwt import PyJWKClient, PyJWTError
 from functools import wraps
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -41,8 +43,10 @@ ASSETS_PUBLICS = {
     if fichier.is_file() and fichier.suffix.lower() in {".css", ".js", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 }
 FICHIERS_PUBLICS = ASSETS_PUBLICS
-PAGES_ENSEIGNANT = {"dashboard-enseignant.html", "mescours.html", "meseleves.html", "senku.html", "parametres.html"}
-PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "senku.html"}
+# Le manifeste PWA et la page hors ligne ne font pas partie des extensions statiques habituelles.
+FICHIERS_PUBLICS.update({"manifest.webmanifest", "offline.html"})
+PAGES_ENSEIGNANT = {"dashboard-enseignant.html", "mescours.html", "meseleves.html", "senku.html", "parametres.html", "gestion-quiz.html"}
+PAGES_ELEVE = {"dashboard-eleve.html", "mes-cours-eleve.html", "senku.html", "mes-quiz-eleve.html"}
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -55,6 +59,61 @@ app.config.update(
 # Aucune API OpenAI/Gemini/Claude ni aucune clé distante n'est nécessaire.
 OLLAMA_URL = os.environ.get("EDUSIRA_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MODELE_SENKU = os.environ.get("EDUSIRA_SENKU_MODEL", "qwen3:4b-instruct").strip()
+
+# Managed Better Auth on Neon. The base URL is public; the signing key is always
+# fetched from JWKS and never placed in the browser or in source control.
+NEON_AUTH_BASE_URL = os.environ.get(
+    "NEON_AUTH_BASE_URL",
+    "https://ep-winter-scene-blgpyki7.neonauth.c-17.us-east-1.aws.neon.tech/neondb/auth",
+).rstrip("/")
+NEON_AUTH_ORIGIN = f"{urlsplit(NEON_AUTH_BASE_URL).scheme}://{urlsplit(NEON_AUTH_BASE_URL).netloc}"
+NEON_AUTH_JWKS_URL = os.environ.get(
+    "NEON_AUTH_JWKS_URL",
+    f"{NEON_AUTH_BASE_URL}/.well-known/jwks.json",
+)
+_neon_jwks = PyJWKClient(NEON_AUTH_JWKS_URL, cache_jwk_set=True, lifespan=300, cache_keys=True)
+
+
+def verifier_identite_neon():
+    """Vérifie la signature EdDSA et les claims issuer/audience du JWT Neon."""
+    entete = request.headers.get("Authorization", "")
+    if not entete.startswith("Bearer "):
+        return None, (jsonify(erreur="Session Neon manquante."), 401)
+    jeton = entete[7:].strip()
+    if not jeton:
+        return None, (jsonify(erreur="Jeton Neon vide."), 401)
+    try:
+        cle = _neon_jwks.get_signing_key_from_jwt(jeton)
+        payload = jwt.decode(
+            jeton,
+            cle.key,
+            algorithms=["EdDSA"],
+            issuer=NEON_AUTH_ORIGIN,
+            audience=NEON_AUTH_ORIGIN,
+            options={"require": ["exp", "iss", "aud", "sub"]},
+        )
+        email = str(payload.get("email") or "").strip().lower()
+        sujet = str(payload.get("sub") or "").strip()
+        if not sujet or not email:
+            return None, (jsonify(erreur="Le compte Neon ne contient pas d'identité e-mail valide."), 401)
+        return {"id": sujet, "email": email, "name": str(payload.get("name") or "").strip()}, None
+    except (PyJWTError, Exception) as erreur:
+        app.logger.info("Jeton Neon rejeté: %s", type(erreur).__name__)
+        return None, (jsonify(erreur="Session Neon invalide ou expirée. Reconnecte-toi."), 401)
+
+
+def installer_session_edusira(utilisateur):
+    """Ouvre la session Flask existante après liaison à une identité Neon vérifiée."""
+    if not utilisateur:
+        raise ValueError("Profil EDUSIRA introuvable.")
+    session.clear()
+    session["uid"] = utilisateur["id"]
+    return (
+        "/dashboard-enseignant.html"
+        if utilisateur["role"] == "enseignant"
+        else "/dashboard-eleve.html"
+    )
+
 INSTRUCTIONS_SENKU = """Tu es SENKU, l'assistant pédagogique propre à EDUSIRA.
 Tu aides principalement des élèves du primaire en Côte d'Ivoire, ainsi que leurs enseignants.
 Tu fonctionnes comme un tuteur patient, bienveillant, clair et encourageant.
@@ -292,6 +351,10 @@ def accueil():
 def page_connexion():
     return send_from_directory(DOSSIER, "connexion.html")
 
+@app.get("/reset-password.html")
+def page_reset_password():
+    return send_from_directory(DOSSIER, "reset-password.html")
+
 
 @app.get("/inscription.html")
 def page_inscription():
@@ -347,6 +410,26 @@ def page_parametres():
     return page_enseignant("parametres.html")
 
 
+@app.get("/gestion-quiz.html")
+def page_gestion_quiz():
+    return page_enseignant("gestion-quiz.html")
+
+
+@app.get("/mes-quiz-eleve.html")
+def page_mes_quiz_eleve():
+    with verrou:
+        utilisateur = base.utilisateur(session.get("uid"))
+    if not utilisateur:
+        return redirect("/connexion.html?next=%2Fmes-quiz-eleve.html")
+    if utilisateur["role"] != "eleve":
+        return redirect("/dashboard-enseignant.html")
+    return send_from_directory(DOSSIER, "mes-quiz-eleve.html")
+
+@app.get("/quiz-eleve.html")
+def ancien_raccourci_quiz_eleve():
+    return redirect("/mes-quiz-eleve.html", code=302)
+
+
 @app.get("/administrateur.html")
 def page_administrateur():
     # La page de connexion admin est publique, mais toutes ses actions sont protégées par code.
@@ -361,7 +444,7 @@ def raccourci_administrateur():
 @app.get("/deconnexion")
 def deconnexion_page():
     session.clear()
-    return redirect("/connexion.html")
+    return send_from_directory(DOSSIER, "deconnexion.html")
 
 
 @app.get("/<path:nom_fichier>")
@@ -431,8 +514,115 @@ def api_admin_deconnexion():
     return jsonify(ok=True)
 
 
+@app.get("/api/auth/config")
+def api_auth_config():
+    """Expose uniquement l'URL publique Better Auth, jamais de secret serveur."""
+    return jsonify(enabled=bool(NEON_AUTH_BASE_URL), auth_url=NEON_AUTH_BASE_URL)
+
+
+@app.post("/api/auth/legacy/prepare")
+def api_auth_legacy_prepare():
+    """Prouve la possession d'un ancien compte SQLite avant sa liaison à Neon."""
+    donnees = request.get_json(silent=True)
+    if not isinstance(donnees, dict):
+        return jsonify(erreur="Renseigne ton e-mail et ton mot de passe."), 400
+    email = str(donnees.get("email") or "").strip().lower()
+    password = donnees.get("password")
+    with verrou:
+        profil = base.utilisateur_par_email(email)
+        if not profil:
+            session.pop("neon_legacy_pending_uid", None)
+            return jsonify(legacy_exists=False), 200
+        authentifie = base.connecter(email, password)
+    if not authentifie:
+        session.pop("neon_legacy_pending_uid", None)
+        return jsonify(erreur="Le mot de passe ne correspond pas à ton ancien compte EDUSIRA."), 401
+    session["neon_legacy_pending_uid"] = authentifie["id"]
+    return jsonify(legacy_exists=True, nom=authentifie["nom"], role=authentifie["role"])
+
+
+@app.post("/api/auth/bridge")
+def api_auth_bridge():
+    """Lie une identité Managed Better Auth au profil EDUSIRA sans perte de données."""
+    identite, erreur_auth = verifier_identite_neon()
+    if erreur_auth:
+        return erreur_auth
+
+    donnees = request.get_json(silent=True)
+    if not isinstance(donnees, dict):
+        donnees = {}
+
+    with verrou:
+        utilisateur = base.utilisateur_neon(identite["id"])
+        if utilisateur:
+            # Already linked: no old password or profile details are needed.
+            destination = installer_session_edusira(utilisateur)
+            return jsonify(
+                ok=True, role=utilisateur["role"], nom=utilisateur["nom"],
+                destination=destination, linked=True,
+            )
+
+        profil_existant = base.utilisateur_par_email(identite["email"])
+        if profil_existant:
+            # Email alone is never enough to claim an old account.
+            pending_id = session.get("neon_legacy_pending_uid")
+            if pending_id != profil_existant["id"]:
+                return jsonify(
+                    erreur="Ancien compte EDUSIRA détecté. Reconnecte-toi avec son mot de passe pour autoriser la liaison sécurisée.",
+                    code="legacy_proof_required",
+                ), 409
+            utilisateur = base.lier_identite_neon(identite["id"], identite["email"], profil_existant["id"])
+        else:
+            # A user signing in directly may already have a Neon identity but still
+            # needs to choose an EDUSIRA role, class and teacher linkage first.
+            if not donnees.get("profil"):
+                return jsonify(
+                    erreur="Ton compte Neon existe, mais ton profil EDUSIRA n'est pas encore configuré. Utilise « Créer un compte ».",
+                    code="profile_required",
+                ), 409
+            # New Neon user: create the EDUSIRA role/profile, keeping the existing
+            # SQLite account system intact for classroom data during this transition.
+            nom = str(donnees.get("nom") or identite["name"] or "").strip()
+            profil = str(donnees.get("profil") or "").strip()
+            try:
+                nouvel_id = base.inscrire(
+                    nom,
+                    identite["email"],
+                    secrets.token_urlsafe(48),
+                    profil,
+                    niveau_etude=donnees.get("niveauEleve") or None,
+                    niveaux=donnees.get("niveauxEnseignant") or [],
+                    langue=donnees.get("langue") or "Français",
+                    code_enseignant=donnees.get("codeEnseignant") or None,
+                )
+                utilisateur = base.lier_identite_neon(identite["id"], identite["email"], nouvel_id)
+            except ValueError as erreur:
+                return jsonify(erreur=str(erreur)), 400
+
+        destination = installer_session_edusira(utilisateur)
+        code_classe = (
+            base.code_rattachement_enseignant(utilisateur["id"])
+            if utilisateur["role"] == "enseignant" else None
+        )
+        rattachement = (
+            base.rattachement_eleve(utilisateur["id"])
+            if utilisateur["role"] == "eleve" else None
+        )
+
+    return jsonify(
+        ok=True, role=utilisateur["role"], nom=utilisateur["nom"],
+        destination=destination, linked=True, code_rattachement=code_classe,
+        enseignant_nom=rattachement.get("enseignant_nom") if rattachement else None,
+        message="Compte EDUSIRA relié à Neon avec succès.",
+    ), 200
+
+
 @app.post("/api/inscription")
 def api_inscription():
+    return jsonify(
+        erreur="L'inscription passe désormais par Neon Auth. Recharge la page et réessaie."
+    ), 410
+
     donnees = request.get_json(silent=True)
     if not isinstance(donnees, dict):
         return jsonify(erreur="Les informations du formulaire sont manquantes."), 400
@@ -488,6 +678,8 @@ def api_inscription():
 
 @app.post("/api/connexion")
 def api_connexion():
+    return jsonify(erreur="La connexion passe désormais par Neon Auth. Recharge la page et reconnecte-toi."), 410
+
     donnees = request.get_json(silent=True)
     if not isinstance(donnees, dict):
         return jsonify(erreur="Renseigne ton adresse e-mail et ton mot de passe."), 400
@@ -901,6 +1093,7 @@ def api_espace_eleve(utilisateur):
         return jsonify(erreur="Compte élève introuvable."), 404
     with verrou:
         bilan = base.evaluer_niveau(utilisateur["id"])
+        quiz_realises = base.compter_quiz_eleve(utilisateur["id"])
     return jsonify(
         nom=rattachement["nom"],
         email=rattachement["email"],
@@ -909,6 +1102,7 @@ def api_espace_eleve(utilisateur):
         rattache=bool(rattachement["enseignant_id"]),
         progression=bilan["moyenne"] if bilan else None,
         evaluations=bilan["nb_evaluations"] if bilan else 0,
+        quiz_realises=quiz_realises,
         niveau_acquis=bilan["niveau"] if bilan else "non évalué",
     )
 
@@ -1076,6 +1270,109 @@ def api_document_cours_eleve(utilisateur, cours_id):
         return jsonify(erreur="Le document du cours est introuvable."), 404
     return send_file(chemin, mimetype="application/pdf", as_attachment=False,
                      download_name=document.get("pdf_nom") or "cours.pdf", conditional=True)
+
+
+
+
+# =====================================
+# QUIZ — création enseignant et résultats élève
+# =====================================
+
+@app.route("/api/enseignant/quiz", methods=["GET", "POST"])
+@connecter_requis("enseignant")
+def api_quiz_enseignant(utilisateur):
+    if request.method == "GET":
+        with verrou:
+            quiz = base.lister_quiz_enseignant(utilisateur["id"]) if utilisateur.get("id") else []
+        return jsonify(quiz=quiz)
+
+    donnees = request.get_json(silent=True)
+    if not isinstance(donnees, dict):
+        return jsonify(erreur="Les informations du quiz sont invalides."), 400
+    try:
+        with verrou:
+            quiz = base.creer_quiz(
+                utilisateur.get("id"), donnees.get("titre"), donnees.get("matiere"),
+                donnees.get("niveau"), donnees.get("description"),
+                donnees.get("questions"), donnees.get("statut", "draft")
+            )
+        return jsonify(ok=True, quiz=quiz), 201
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    except Exception:
+        app.logger.exception("Impossible de créer le quiz.")
+        return jsonify(erreur="Le quiz n'a pas pu être enregistré."), 500
+
+
+@app.patch("/api/enseignant/quiz/<int:quiz_id>/publication")
+@connecter_requis("enseignant")
+def api_statut_quiz_enseignant(utilisateur, quiz_id):
+    donnees = request.get_json(silent=True)
+    statut = donnees.get("statut") if isinstance(donnees, dict) else None
+    try:
+        with verrou:
+            modifie = base.changer_statut_quiz(quiz_id, utilisateur.get("id"), statut)
+            quiz = base.obtenir_quiz_enseignant(quiz_id, utilisateur.get("id")) if modifie else None
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    if not modifie:
+        return jsonify(erreur="Quiz introuvable."), 404
+    return jsonify(ok=True, quiz=quiz)
+
+
+@app.delete("/api/enseignant/quiz/<int:quiz_id>")
+@connecter_requis("enseignant")
+def api_supprimer_quiz_enseignant(utilisateur, quiz_id):
+    try:
+        with verrou:
+            supprime = base.supprimer_quiz(quiz_id, utilisateur.get("id"))
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 409
+    if not supprime:
+        return jsonify(erreur="Quiz introuvable."), 404
+    return jsonify(ok=True)
+
+
+@app.get("/api/eleve/quiz")
+@connecter_requis("eleve")
+def api_liste_quiz_eleve(utilisateur):
+    with verrou:
+        quiz = base.lister_quiz_eleve(utilisateur["id"])
+    return jsonify(quiz=quiz)
+
+
+@app.get("/api/eleve/quiz/<int:quiz_id>")
+@connecter_requis("eleve")
+def api_detail_quiz_eleve(utilisateur, quiz_id):
+    with verrou:
+        quiz = base.obtenir_quiz_eleve(quiz_id, utilisateur["id"])
+    if not quiz:
+        return jsonify(erreur="Ce quiz n'est pas disponible pour ton compte."), 404
+    return jsonify(quiz=quiz)
+
+
+@app.post("/api/eleve/quiz/<int:quiz_id>/resultat")
+@connecter_requis("eleve")
+def api_resultat_quiz_eleve(utilisateur, quiz_id):
+    donnees = request.get_json(silent=True)
+    reponses = donnees.get("reponses") if isinstance(donnees, dict) else None
+    try:
+        with verrou:
+            resultat = base.enregistrer_tentative_quiz(quiz_id, utilisateur["id"], reponses)
+    except ValueError as erreur:
+        return jsonify(erreur=str(erreur)), 400
+    except Exception:
+        app.logger.exception("Impossible d'enregistrer le résultat du quiz.")
+        return jsonify(erreur="Le résultat n'a pas pu être enregistré."), 500
+    return jsonify(ok=True, resultat=resultat)
+
+
+@app.get("/api/eleve/quiz/resultats")
+@connecter_requis("eleve")
+def api_historique_quiz_eleve(utilisateur):
+    with verrou:
+        resultats = base.lister_tentatives_quiz_eleve(utilisateur["id"])
+    return jsonify(resultats=resultats)
 
 
 @app.errorhandler(413)

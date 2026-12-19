@@ -14,6 +14,8 @@
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0c2054">
 </head>
 
 <body>
@@ -70,7 +72,7 @@
                     <span>Mon assistant SENKU</span>
                 </a>
 
-                <span class="sidebar-coming-soon"><i class="fa-solid fa-clipboard-question"></i> Quiz — bientôt disponible</span>
+                <a href="/mes-quiz-eleve.html"><i class="fa-solid fa-clipboard-question"></i><span>Mes quiz</span></a>
                 <span class="sidebar-coming-soon"><i class="fa-solid fa-chart-line"></i> Mes résultats — bientôt disponibles</span>
 
             </nav>
@@ -274,9 +276,7 @@
                         des quiz interactifs.
                     </p>
 
-                    <button type="button" disabled aria-disabled="true" title="Les quiz seront ajoutés dans une prochaine version.">
-                        Quiz bientôt disponible
-                    </button>
+                    <a class="student-quiz-action" href="/mes-quiz-eleve.html">Ouvrir mes quiz</a>
 
                 </div>
 
@@ -391,6 +391,7 @@
     <script src="dashboard-eleve.js"></script>
     <script src="edusira-motion.js" defer></script>
 
+<script src="/pwa-register.js" defer></script>
 </body>
 
 </html>

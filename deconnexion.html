@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUSIRA | Déconnexion</title>
+  <meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0c2054">
+</head>
+<body>
+  <main>
+    <p id="logoutStatus">Déconnexion en cours…</p>
+  </main>
+  <script type="module">
+    const status = document.getElementById("logoutStatus");
+    try {
+      const { getNeonAuthClient } = await import("./neon-auth-client.js");
+      const authClient = await getNeonAuthClient();
+      await authClient.signOut();
+    } catch (error) {
+      console.warn("Neon sign-out:", error);
+    } finally {
+      status.textContent = "Tu es déconnecté. Redirection…";
+      window.location.replace("/connexion.html");
+    }
+  </script>
+<script src="/pwa-register.js" defer></script>
+</body>
+</html>

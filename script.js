@@ -124,26 +124,43 @@ if (formulaire) {
         }
 
         try {
-            const reponse = await fetch("/api/inscription", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(donnees)
+            const neon = await import("./neon-auth-client.js");
+            const legacy = await neon.prepareLegacyAccount(email, password);
+
+            const authClient = await neon.getNeonAuthClient();
+            try {
+                await authClient.signUp.email({ email, password, name: nom });
+            } catch (creationError) {
+                // The user may already have a Neon identity and simply be completing
+                // the EDUSIRA profile. Sign in with the same credentials before linking.
+                try {
+                    await authClient.signIn.email({ email, password });
+                } catch (_) {
+                    throw new Error(
+                        legacy.legacy_exists
+                            ? "Ton ancien compte EDUSIRA est reconnu, mais un compte Neon existe déjà avec un autre mot de passe. Connecte-toi avec le mot de passe Neon ou réinitialise-le."
+                            : "Ce compte Neon existe déjà. Utilise la page de connexion."
+                    );
+                }
+            }
+
+            const resultat = await neon.bridgeEdusiraProfile(authClient, {
+                nom,
+                profil: typeProfil,
+                niveauEleve: donnees.niveauEleve,
+                langue: donnees.langue,
+                niveauxEnseignant: donnees.niveauxEnseignant,
+                codeEnseignant: donnees.codeEnseignant
             });
-            const resultat = await reponse.json().catch(() => ({}));
 
-            if (!reponse.ok) {
-                throw new Error(resultat.erreur || "L'inscription n'a pas pu être effectuée.");
-            }
-
-            if (resultat.destination) {
-                afficherMessage(resultat.message || "Ton compte a été créé. Ouverture de ton espace...");
-                window.location.assign(resultat.destination);
-                return;
-            }
-
-            afficherMessage(resultat.message || "Compte créé.");
+            const messageSucces = resultat.code_rattachement
+                ? "Compte enseignant créé. Ton code de classe est : " + resultat.code_rattachement
+                : (resultat.message || "Compte EDUSIRA relié à Neon avec succès.");
+            afficherMessage(messageSucces + " Ouverture de ton espace...");
+            window.location.assign(resultat.destination || "/");
+            return;
         } catch (erreur) {
-            afficherMessage(erreur.message || "Impossible de contacter le serveur.");
+            afficherMessage(erreur.message || "Impossible de contacter Neon Auth.");
         } finally {
             if (bouton) {
                 bouton.disabled = false;
