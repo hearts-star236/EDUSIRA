@@ -18,3 +18,8 @@ jobs:
         run: python -m py_compile serveur.py base_donnees.py
       - name: Tester la base SQLite et les quiz
         run: python -m unittest discover -s tests -v
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          node --check mes-quiz-eleve.js
+          node --check gestion-quiz.js
+          node --check dashboard-eleve.js
