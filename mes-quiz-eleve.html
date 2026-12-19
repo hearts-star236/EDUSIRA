@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Entraîne-toi avec les quiz de ton enseignant sur EDUSIRA.">
+<title>EDUSIRA | Mes quiz</title>
+<link rel="stylesheet" href="/mes-quiz-eleve.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0c2054">
+<script src="/mes-quiz-eleve.js" defer></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header"><div class="logo"><i class="fas fa-graduation-cap"></i><span>EDUSIRA</span></div><p class="sidebar-subtitle">Espace élève</p></div>
+  <div class="sidebar-profile"><div class="profile-avatar"><i class="fas fa-user"></i></div><div class="profile-info"><h3 id="quizSidebarName">Élève</h3><span id="quizSidebarGrade">Mon espace</span></div></div>
+  <nav class="sidebar-nav" aria-label="Navigation principale">
+    <a href="/dashboard-eleve.html" class="nav-link"><i class="fas fa-house"></i><span>Accueil</span></a>
+    <a href="/mes-cours-eleve.html" class="nav-link"><i class="fas fa-book-open"></i><span>Mes cours</span></a>
+    <a href="/senku.html" class="nav-link"><i class="fas fa-robot"></i><span>Assistant SENKU</span></a>
+    <a href="/mes-quiz-eleve.html" class="nav-link active" aria-current="page"><i class="fas fa-clipboard-question"></i><span>Mes quiz</span></a>
+  </nav>
+  <div class="sidebar-bottom"><a href="/deconnexion" class="nav-link logout-link"><i class="fas fa-right-from-bracket"></i><span>Déconnexion</span></a></div>
+</aside>
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar"><i class="fas fa-bars"></i></button><div><h1>Mes quiz</h1><p>Teste tes connaissances et progresse à ton rythme.</p></div></div>
+    <div class="topbar-right"><div class="topbar-profile"><div class="topbar-avatar" id="quizTopbarInitial">É</div><div class="topbar-profile-info"><strong id="quizTopbarName">Élève</strong><span>Élève</span></div></div></div>
+  </header>
+  <section class="quiz-welcome"><div class="welcome-content"><span class="welcome-badge"><i class="fas fa-lightbulb"></i> ESPACE D'ENTRAÎNEMENT</span><h2>Espace Quiz</h2><p>Choisis un quiz publié par EDUSIRA ou ton professeur. Tes résultats sont enregistrés dans ton compte.</p></div><div class="welcome-icon"><i class="fas fa-brain"></i></div></section>
+  <section id="subject-selection">
+    <div class="section-heading"><div><h2>Choisis un quiz</h2><p>Les quiz disponibles pour ta classe apparaîtront ici.</p></div></div>
+    <p id="quiz-list-status" role="status" aria-live="polite">Chargement des quiz...</p><div class="quiz-grid" id="quiz-grid"></div>
+  </section>
+  <section id="quiz-box" class="quiz-container hidden">
+    <div class="quiz-top"><div><span class="quiz-label">QUIZ EN COURS</span><h2 id="quiz-title"></h2></div><span id="question-counter"></span></div>
+    <div class="progress-info"><span>Progression</span><span id="progress-percentage">0 %</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question-content"><span class="question-label">QUESTION</span><h3 id="question-text"></h3><div class="options" id="options-container"></div></div>
+    <div class="quiz-feedback hidden" id="quiz-feedback" aria-live="polite"></div>
+    <div class="quiz-actions"><button class="secondary-btn" id="quit-quiz-btn" type="button"><i class="fas fa-arrow-left"></i> Quitter le quiz</button><button class="next-btn hidden" id="next-question-btn" type="button">Question suivante <i class="fas fa-arrow-right"></i></button></div>
+  </section>
+  <section id="result-box" class="result-container hidden">
+    <div class="result-icon"><i class="fas fa-trophy"></i></div><span class="result-label">RÉSULTAT DE TON QUIZ</span><h2>Quiz terminé !</h2><p class="result-description">Ton résultat a été enregistré dans ton compte EDUSIRA.</p>
+    <div class="result-score" id="final-score">0 / 0</div><p id="result-percentage"></p><div class="result-message" id="result-message"></div><div id="result-corrections" class="result-corrections" aria-live="polite"></div>
+    <div class="result-actions"><button class="secondary-btn" id="restart-btn" type="button"><i class="fas fa-book-open"></i> Autres quiz</button><button class="next-btn" id="retry-btn" type="button"><i class="fas fa-rotate-right"></i> Recommencer</button></div>
+  </section>
+  <section class="quiz-history"><div class="section-heading"><div><h2>Mes derniers résultats</h2><p>Retrouve les scores enregistrés sur ton compte.</p></div></div><div id="quiz-history-list" class="quiz-history-list"><p>Chargement de ton historique...</p></div></section>
+  <footer class="page-footer"><p>© 2026 EDUSIRA — Apprendre autrement avec SENKU.</p></footer>
+</main>
+<script src="/pwa-register.js" defer></script>
+</body></html>
