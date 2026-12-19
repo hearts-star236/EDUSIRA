@@ -418,7 +418,7 @@ def raccourci_administrateur():
 @app.get("/deconnexion")
 def deconnexion_page():
     session.clear()
-    return redirect("/connexion.html")
+    return send_from_directory(DOSSIER, "deconnexion.html")
 
 
 @app.get("/<path:nom_fichier>")
