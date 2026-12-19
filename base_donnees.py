@@ -65,6 +65,14 @@ class BaseDonnees:
         self.conn.execute("PRAGMA busy_timeout = 30000")
         self.conn.execute("PRAGMA journal_mode = WAL")
         self.conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+        with self.conn:
+            self.conn.execute(
+                "CREATE TABLE IF NOT EXISTS neon_auth_links ("
+                "neon_user_id TEXT PRIMARY KEY, "
+                "user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE, "
+                "email_at_link TEXT NOT NULL, "
+                "linked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+            )
         self._assurer_colonnes_cours()
         self._assurer_colonnes_glossaire()
         self._charger_glossaire_initial()
@@ -206,6 +214,71 @@ class BaseDonnees:
             return None
         ligne = self.conn.execute("SELECT * FROM users WHERE id=?", (identifiant,)).fetchone()
         return self._utilisateur_public(ligne)
+
+    def utilisateur_neon(self, neon_user_id):
+        """Retourne le profil EDUSIRA lié à un identifiant Managed Better Auth."""
+        if not neon_user_id:
+            return None
+        ligne = self.conn.execute(
+            "SELECT u.* FROM users u "
+            "JOIN neon_auth_links n ON n.user_id=u.id "
+            "WHERE n.neon_user_id=?",
+            (neon_user_id,),
+        ).fetchone()
+        return self._utilisateur_public(ligne)
+
+    def identite_neon_liee(self, user_id):
+        """Indique si un profil local est déjà rattaché à une identité Neon."""
+        if user_id is None:
+            return False
+        ligne = self.conn.execute(
+            "SELECT 1 FROM neon_auth_links WHERE user_id=? LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        return bool(ligne)
+
+    def lier_identite_neon(self, neon_user_id, email, user_id=None):
+        """Relie une identité Neon à un profil existant sans modifier les données du profil."""
+        neon_user_id = str(neon_user_id or "").strip()
+        email = str(email or "").strip().lower()
+        if not neon_user_id or not email:
+            raise ValueError("Identité Neon incomplète.")
+
+        deja_lie = self.utilisateur_neon(neon_user_id)
+        if deja_lie:
+            if user_id is not None and deja_lie["id"] != user_id:
+                raise ValueError("Cette identité Neon est déjà associée à un autre profil EDUSIRA.")
+            return deja_lie
+
+        if user_id is None:
+            ligne = self.conn.execute(
+                "SELECT * FROM users WHERE email=? COLLATE NOCASE LIMIT 1",
+                (email,),
+            ).fetchone()
+        else:
+            ligne = self.conn.execute(
+                "SELECT * FROM users WHERE id=? LIMIT 1",
+                (user_id,),
+            ).fetchone()
+        if not ligne:
+            raise ValueError("Profil EDUSIRA introuvable pour cette identité.")
+
+        lien_existant = self.conn.execute(
+            "SELECT neon_user_id FROM neon_auth_links WHERE user_id=? LIMIT 1",
+            (ligne["id"],),
+        ).fetchone()
+        if lien_existant and lien_existant["neon_user_id"] != neon_user_id:
+            raise ValueError("Ce profil EDUSIRA est déjà relié à un autre compte Neon.")
+
+        try:
+            with self.conn:
+                self.conn.execute(
+                    "INSERT INTO neon_auth_links(neon_user_id,user_id,email_at_link) VALUES(?,?,?)",
+                    (neon_user_id, ligne["id"], email),
+                )
+        except sqlite3.IntegrityError as erreur:
+            raise ValueError("Cette identité Neon ou ce profil est déjà relié.") from erreur
+        return self.utilisateur(ligne["id"])
 
     def inscrire(self, nom, email, mot_de_passe, role, niveau_etude=None, niveaux=None, langue="Français", code_enseignant=None):
         nom = (nom or "").strip()
