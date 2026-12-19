@@ -51,6 +51,8 @@ jobs:
               db.fermer()
           print("Migration SQLite hors connexion : OK")
           PY
+      - name: Tester la migration vers le disque persistant
+        run: python tests/test_database_persistence.py
       - name: Tester la synchronisation idempotente des quiz
         run: python tests/test_offline_quiz_sync.py
       - name: Vérifier le câblage hors connexion
