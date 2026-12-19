@@ -215,6 +215,16 @@ class BaseDonnees:
         ligne = self.conn.execute("SELECT * FROM users WHERE id=?", (identifiant,)).fetchone()
         return self._utilisateur_public(ligne)
 
+    def utilisateur_par_email(self, email):
+        email = str(email or "").strip().lower()
+        if not email:
+            return None
+        ligne = self.conn.execute(
+            "SELECT * FROM users WHERE email=? COLLATE NOCASE LIMIT 1",
+            (email,),
+        ).fetchone()
+        return self._utilisateur_public(ligne)
+
     def utilisateur_neon(self, neon_user_id):
         """Retourne le profil EDUSIRA lié à un identifiant Managed Better Auth."""
         if not neon_user_id:
