@@ -14,6 +14,8 @@ import unicodedata
 import urllib.error
 import urllib.request
 import wave
+import jwt
+from jwt import PyJWKClient, PyJWTError
 from functools import wraps
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -55,6 +57,61 @@ app.config.update(
 # Aucune API OpenAI/Gemini/Claude ni aucune clé distante n'est nécessaire.
 OLLAMA_URL = os.environ.get("EDUSIRA_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MODELE_SENKU = os.environ.get("EDUSIRA_SENKU_MODEL", "qwen3:4b-instruct").strip()
+
+# Managed Better Auth on Neon. The base URL is public; the signing key is always
+# fetched from JWKS and never placed in the browser or in source control.
+NEON_AUTH_BASE_URL = os.environ.get(
+    "NEON_AUTH_BASE_URL",
+    "https://ep-winter-scene-blgpyki7.neonauth.c-17.us-east-1.aws.neon.tech/neondb/auth",
+).rstrip("/")
+NEON_AUTH_ORIGIN = f"{urlsplit(NEON_AUTH_BASE_URL).scheme}://{urlsplit(NEON_AUTH_BASE_URL).netloc}"
+NEON_AUTH_JWKS_URL = os.environ.get(
+    "NEON_AUTH_JWKS_URL",
+    f"{NEON_AUTH_BASE_URL}/.well-known/jwks.json",
+)
+_neon_jwks = PyJWKClient(NEON_AUTH_JWKS_URL, cache_jwk_set=True, lifespan=300, cache_keys=True)
+
+
+def verifier_identite_neon():
+    """Vérifie la signature EdDSA et les claims issuer/audience du JWT Neon."""
+    entete = request.headers.get("Authorization", "")
+    if not entete.startswith("Bearer "):
+        return None, (jsonify(erreur="Session Neon manquante."), 401)
+    jeton = entete[7:].strip()
+    if not jeton:
+        return None, (jsonify(erreur="Jeton Neon vide."), 401)
+    try:
+        cle = _neon_jwks.get_signing_key_from_jwt(jeton)
+        payload = jwt.decode(
+            jeton,
+            cle.key,
+            algorithms=["EdDSA"],
+            issuer=NEON_AUTH_ORIGIN,
+            audience=NEON_AUTH_ORIGIN,
+            options={"require": ["exp", "iss", "aud", "sub"]},
+        )
+        email = str(payload.get("email") or "").strip().lower()
+        sujet = str(payload.get("sub") or "").strip()
+        if not sujet or not email:
+            return None, (jsonify(erreur="Le compte Neon ne contient pas d'identité e-mail valide."), 401)
+        return {"id": sujet, "email": email, "name": str(payload.get("name") or "").strip()}, None
+    except (PyJWTError, Exception) as erreur:
+        app.logger.info("Jeton Neon rejeté: %s", type(erreur).__name__)
+        return None, (jsonify(erreur="Session Neon invalide ou expirée. Reconnecte-toi."), 401)
+
+
+def installer_session_edusira(utilisateur):
+    """Ouvre la session Flask existante après liaison à une identité Neon vérifiée."""
+    if not utilisateur:
+        raise ValueError("Profil EDUSIRA introuvable.")
+    session.clear()
+    session["uid"] = utilisateur["id"]
+    return (
+        "/dashboard-enseignant.html"
+        if utilisateur["role"] == "enseignant"
+        else "/dashboard-eleve.html"
+    )
+
 INSTRUCTIONS_SENKU = """Tu es SENKU, l'assistant pédagogique propre à EDUSIRA.
 Tu aides principalement des élèves du primaire en Côte d'Ivoire, ainsi que leurs enseignants.
 Tu fonctionnes comme un tuteur patient, bienveillant, clair et encourageant.
@@ -431,6 +488,102 @@ def api_admin_deconnexion():
     return jsonify(ok=True)
 
 
+@app.get("/api/auth/config")
+def api_auth_config():
+    """Expose uniquement l'URL publique Better Auth, jamais de secret serveur."""
+    return jsonify(enabled=bool(NEON_AUTH_BASE_URL), auth_url=NEON_AUTH_BASE_URL)
+
+
+@app.post("/api/auth/legacy/prepare")
+def api_auth_legacy_prepare():
+    """Prouve la possession d'un ancien compte SQLite avant sa liaison à Neon."""
+    donnees = request.get_json(silent=True)
+    if not isinstance(donnees, dict):
+        return jsonify(erreur="Renseigne ton e-mail et ton mot de passe."), 400
+    email = str(donnees.get("email") or "").strip().lower()
+    password = donnees.get("password")
+    with verrou:
+        profil = base.utilisateur_par_email(email)
+        if not profil:
+            session.pop("neon_legacy_pending_uid", None)
+            return jsonify(legacy_exists=False), 200
+        authentifie = base.connecter(email, password)
+    if not authentifie:
+        session.pop("neon_legacy_pending_uid", None)
+        return jsonify(erreur="Le mot de passe ne correspond pas à ton ancien compte EDUSIRA."), 401
+    session["neon_legacy_pending_uid"] = authentifie["id"]
+    return jsonify(legacy_exists=True, nom=authentifie["nom"], role=authentifie["role"])
+
+
+@app.post("/api/auth/bridge")
+def api_auth_bridge():
+    """Lie une identité Managed Better Auth au profil EDUSIRA sans perte de données."""
+    identite, erreur_auth = verifier_identite_neon()
+    if erreur_auth:
+        return erreur_auth
+
+    donnees = request.get_json(silent=True)
+    if not isinstance(donnees, dict):
+        donnees = {}
+
+    with verrou:
+        utilisateur = base.utilisateur_neon(identite["id"])
+        if utilisateur:
+            # Already linked: no old password or profile details are needed.
+            destination = installer_session_edusira(utilisateur)
+            return jsonify(
+                ok=True, role=utilisateur["role"], nom=utilisateur["nom"],
+                destination=destination, linked=True,
+            )
+
+        profil_existant = base.utilisateur_par_email(identite["email"])
+        if profil_existant:
+            # Email alone is never enough to claim an old account.
+            pending_id = session.get("neon_legacy_pending_uid")
+            if pending_id != profil_existant["id"]:
+                return jsonify(
+                    erreur="Ancien compte EDUSIRA détecté. Reconnecte-toi avec son mot de passe pour autoriser la liaison sécurisée.",
+                    code="legacy_proof_required",
+                ), 409
+            utilisateur = base.lier_identite_neon(identite["id"], identite["email"], profil_existant["id"])
+        else:
+            # New Neon user: create the EDUSIRA role/profile, keeping the existing
+            # SQLite account system intact for classroom data during this transition.
+            nom = str(donnees.get("nom") or identite["name"] or "").strip()
+            profil = str(donnees.get("profil") or "").strip()
+            try:
+                nouvel_id = base.inscrire(
+                    nom,
+                    identite["email"],
+                    secrets.token_urlsafe(48),
+                    profil,
+                    niveau_etude=donnees.get("niveauEleve") or None,
+                    niveaux=donnees.get("niveauxEnseignant") or [],
+                    langue=donnees.get("langue") or "Français",
+                    code_enseignant=donnees.get("codeEnseignant") or None,
+                )
+                utilisateur = base.lier_identite_neon(identite["id"], identite["email"], nouvel_id)
+            except ValueError as erreur:
+                return jsonify(erreur=str(erreur)), 400
+
+        destination = installer_session_edusira(utilisateur)
+        code_classe = (
+            base.code_rattachement_enseignant(utilisateur["id"])
+            if utilisateur["role"] == "enseignant" else None
+        )
+        rattachement = (
+            base.rattachement_eleve(utilisateur["id"])
+            if utilisateur["role"] == "eleve" else None
+        )
+
+    return jsonify(
+        ok=True, role=utilisateur["role"], nom=utilisateur["nom"],
+        destination=destination, linked=True, code_rattachement=code_classe,
+        enseignant_nom=rattachement.get("enseignant_nom") if rattachement else None,
+        message="Compte EDUSIRA relié à Neon avec succès.",
+    ), 200
+
+
 @app.post("/api/inscription")
 def api_inscription():
     donnees = request.get_json(silent=True)
@@ -488,6 +641,8 @@ def api_inscription():
 
 @app.post("/api/connexion")
 def api_connexion():
+    return jsonify(erreur="La connexion passe désormais par Neon Auth. Recharge la page et reconnecte-toi."), 410
+
     donnees = request.get_json(silent=True)
     if not isinstance(donnees, dict):
         return jsonify(erreur="Renseigne ton adresse e-mail et ton mot de passe."), 400
