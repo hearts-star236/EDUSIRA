@@ -13,9 +13,67 @@ from collections import Counter
 from pathlib import Path
 
 DOSSIER = Path(__file__).resolve().parent
-DB = Path(os.environ.get("EDUSIRA_DB_PATH", str(DOSSIER / "edusira.db")))
 ANCIENNE_DB = DOSSIER / "nawoki.db"
 SCHEMA = DOSSIER / "schema.sql"
+
+
+def _copier_base_sqlite(source: str | Path, destination: str | Path) -> bool:
+    """Copie une base SQLite de façon cohérente, y compris si elle utilise WAL.
+
+    Une base déjà présente à destination n'est jamais remplacée.
+    """
+    source = Path(source)
+    destination = Path(destination)
+    if destination.exists() or not source.is_file():
+        return False
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    connexion_source = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
+    connexion_destination = sqlite3.connect(str(destination))
+    try:
+        connexion_source.backup(connexion_destination)
+        connexion_destination.commit()
+    except Exception:
+        connexion_destination.close()
+        connexion_source.close()
+        try:
+            destination.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    else:
+        connexion_destination.close()
+        connexion_source.close()
+    return True
+
+
+def _resoudre_chemin_base_donnees() -> Path:
+    """Privilégie le disque Render /var/data et migre l'ancienne base sans l'écraser."""
+    chemin_configure = os.environ.get("EDUSIRA_DB_PATH", "").strip()
+    if chemin_configure:
+        destination = Path(chemin_configure)
+        if not destination.exists():
+            for source in (DOSSIER / "edusira.db", ANCIENNE_DB):
+                if source.resolve() != destination.resolve() and source.is_file():
+                    _copier_base_sqlite(source, destination)
+                    break
+        return destination
+
+    disque_render = Path("/var/data")
+    if disque_render.is_dir() and os.access(disque_render, os.W_OK):
+        destination = disque_render / "edusira.db"
+        if not destination.exists():
+            for source in (DOSSIER / "edusira.db", ANCIENNE_DB):
+                if source.is_file():
+                    _copier_base_sqlite(source, destination)
+                    break
+        return destination
+
+    # Sans disque persistant monté, on conserve le comportement local historique.
+    return DOSSIER / "edusira.db"
+
+
+DB = _resoudre_chemin_base_donnees()
 NIVEAUX = ("CP1", "CP2", "CE1", "CE2", "CM1", "CM2")
 LANGUES = ("Français", "Dioula", "Baoulé", "Ebrié", "Bété", "Sénoufo", "Agni", "Attié", "Autre")
 ROLES = ("eleve", "enseignant")
